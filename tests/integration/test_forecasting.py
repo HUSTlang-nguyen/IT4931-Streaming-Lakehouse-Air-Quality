@@ -102,14 +102,28 @@ def test_prediction_retry_keeps_first_issue_and_refreshes_actual(spark, tmp_path
     assert after.predicted_value == 52 and after.actual_value == 60 and after.error == -8
     # Operational stale phải suppress trước khi load model. Path cố ý không
     # tồn tại để test bắt được mọi nhánh vô tình vẫn phát hành trên input cũ.
-    manifest = {"namespace": namespace, "model_version": "synthetic-model", "trained_at": "2026-01-01T00:00:00+00:00",
+    tmp_path = tmp_path / namespace
+    tmp_path.mkdir()
+    manifest = {"config": {"features": FEATURES}, "namespace": namespace, "model_version": "synthetic-model", "trained_at": "2026-01-01T00:00:00+00:00",
                 "stations": [{"sensor_id": 1, "path": "must-not-be-loaded"}]}
     (tmp_path / "latest.json").write_text(json.dumps(manifest))
     monkeypatch.setattr(module, "atomic_json", lambda *_: None)
-    stale = predict(spark, namespace, tmp_path, issued)
+    stale = predict(spark, namespace, tmp_path.parent, issued)
     assert stale["stations"][0]["status"] == "stale_input_target_expired"
     assert spark.table(f"lake.{namespace}.predictions").filter("mode='operational'").count() == 0
     manifest["trained_at"] = "2026-02-01T00:00:00+00:00"
     (tmp_path / "latest.json").write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match="Model chưa tồn tại"):
-        predict(spark, namespace, tmp_path, issued)
+        predict(spark, namespace, tmp_path.parent, issued)
+
+
+def test_causal_range_24h(spark):
+    import statistics
+    target = START + timedelta(hours=50)
+    row = feature_rows(hourly(spark, missing=(31,))).filter(F.col('period_end') == target).first()
+    values = [i for i in range(27, 51) if i != 31]
+    assert row.valid_hours_24h == 23
+    assert row.mean_24h == pytest.approx(statistics.mean(values))
+    assert row.std_24h == pytest.approx(statistics.pstdev(values))
+    bounded = feature_rows(hourly(spark, late_hour=33), target + timedelta(minutes=10))
+    assert bounded.filter(F.col('period_end') == target).first().valid_hours_24h == 23

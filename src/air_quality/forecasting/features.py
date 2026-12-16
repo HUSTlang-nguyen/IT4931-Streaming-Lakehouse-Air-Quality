@@ -7,10 +7,10 @@ Không impute: thiếu bất kỳ input bắt buộc nào thì mẫu không đ�
 
 from datetime import datetime, timedelta
 
-from pyspark.sql import DataFrame, functions as F
+from pyspark.sql import DataFrame, Window, functions as F
 
 
-FEATURES = ["current_value", "lag_1", "lag_2", "lag_3", "lag_24", "hour_of_day"]
+FEATURES = ["current_value", "lag_1", "lag_2", "lag_3", "lag_24", "hour_of_day", "mean_24h", "std_24h", "valid_hours_24h"]
 
 
 def feature_rows(hourly: DataFrame, available_at: datetime | None = None) -> DataFrame:
@@ -21,8 +21,14 @@ def feature_rows(hourly: DataFrame, available_at: datetime | None = None) -> Dat
     """
     valid = hourly.filter("parameter_name='pm25' AND has_data AND value IS NOT NULL")
     if available_at is not None:
-        valid = valid.filter(F.col("ingested_at") <= F.lit(available_at))
-    base = valid.select("sensor_id", "location_id", "station_name", "period_end",
+        valid = valid.filter((F.col("ingested_at") <= F.lit(available_at)) & (F.col("period_end") <= F.lit(available_at)))
+    # Both bounds are inclusive. Exclude t-24h and compute before missing lags remove rows.
+    history = Window.partitionBy("sensor_id").orderBy(F.col("period_end").cast("long")).rangeBetween(-86399, 0)
+    base = valid.select(F.avg("value").over(history).alias("mean_24h"),
+                        F.stddev_pop("value").over(history).alias("std_24h"),
+                        F.count("value").over(history).alias("valid_hours_24h"),
+                        F.max("ingested_at").over(history).alias("available_window"),
+                        "sensor_id", "location_id", "station_name", "period_end",
                         F.col("value").alias("current_value"), F.col("ingested_at").alias("available_0"))
     for lag in (1, 2, 3, 24):
         # Dịch timestamp của bảng tra cứu về mốc hiện tại: t-lag + lag = t.
@@ -32,8 +38,8 @@ def feature_rows(hourly: DataFrame, available_at: datetime | None = None) -> Dat
         base = base.join(previous, ["sensor_id", "period_end"], "inner")
     return (base.withColumn("hour_of_day", F.hour(F.from_utc_timestamp("period_end", "Asia/Ho_Chi_Minh")).cast("double"))
             .withColumn("target_time", F.col("period_end") + F.expr("INTERVAL 1 HOUR"))
-            .withColumn("inputs_available_at", F.greatest(*[F.col(f"available_{lag}") for lag in (0, 1, 2, 3, 24)]))
-            .drop(*[f"available_{lag}" for lag in (0, 1, 2, 3, 24)]))
+            .withColumn("inputs_available_at", F.greatest("available_window", *[F.col(f"available_{lag}") for lag in (0, 1, 2, 3, 24)]))
+            .drop("available_window", *[f"available_{lag}" for lag in (0, 1, 2, 3, 24)]))
 
 
 def labelled_rows(hourly: DataFrame) -> DataFrame:

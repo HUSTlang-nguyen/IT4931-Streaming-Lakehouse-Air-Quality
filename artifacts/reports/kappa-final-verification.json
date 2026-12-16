@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-16",
+  "branch": "feat/kappa-lakehouse-enhancement",
+  "base": "f39b307",
+  "dirty": true,
+  "final_src_sha256": "c6c7a9e5ec5dd55afef18c6bc476d1d82bfb4b728c4e4428d6017972441b1677",
+  "scope": "Final source fingerprint. Spark tests precede the dashboard-only fix. Replay and synthetic inputs, no new live calls.",
+  "unit_passed": 29,
+  "integration": {
+    "passed": 20,
+    "live_skipped": 4,
+    "warnings": 10,
+    "seconds": 131.2
+  },
+  "browser": {
+    "chart_requests": [
+      {
+        "chart": 4,
+        "status": 200
+      },
+      {
+        "chart": 5,
+        "status": 200
+      },
+      {
+        "chart": 2,
+        "status": 200
+      },
+      {
+        "chart": 1,
+        "status": 200
+      },
+      {
+        "chart": 3,
+        "status": 200
+      },
+      {
+        "chart": 7,
+        "status": 200
+      },
+      {
+        "chart": 8,
+        "status": 200
+      },
+      {
+        "chart": 9,
+        "status": 200
+      },
+      {
+        "chart": 6,
+        "status": 200
+      }
+    ],
+    "holders": 10,
+    "alerts": 0
+  },
+  "recovery": {
+    "project": "air-quality-recovery-7d640a69d3",
+    "seconds_until_next_commit": {
+      "processor": 25.396730583001045,
+      "kafka": 38.983741749994806,
+      "minio": 24.61772108400328
+    },
+    "bronze": 16,
+    "missing": 0,
+    "duplicate_ids": 0,
+    "silver": 4,
+    "valid_hours": 4
+  },
+  "ci": {
+    "yaml_parse": true,
+    "pip_check": true,
+    "compose_config": true,
+    "github_actions_run": false
+  },
+  "replay": {
+    "synthetic_events": 1200,
+    "redis_windows_checked": 1220,
+    "mismatches": 0,
+    "public_openaq_samples": 4,
+    "backtest_rows": 88
+  },
+  "benchmark_configurations": 7,
+  "fingerprint_method": "scripts/verify_repository.py, Git file order in this working tree before staging"
+}

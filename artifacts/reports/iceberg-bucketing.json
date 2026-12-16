@@ -1,0 +1,35 @@
+{
+  "namespace": "lake.experiment_7809259879",
+  "monthly": {
+    "ddl": "CREATE TABLE lake.experiment_7809259879.monthly (\n  sensor_id INT,\n  id BIGINT,\n  period_end TIMESTAMP)\nUSING iceberg\nPARTITIONED BY (months(period_end))\nLOCATION 's3://warehouse/experiment_7809259879/monthly'\nTBLPROPERTIES (\n  'created-at' = '2026-12-16T13:45:17.710609345Z',\n  'current-snapshot-id' = '6295151296013585025',\n  'format' = 'iceberg/parquet',\n  'format-version' = '2',\n  'write.parquet.compression-codec' = 'zstd')\n",
+    "transforms": {
+      "period_end": "month"
+    },
+    "files": 2,
+    "bytes": 7679,
+    "partitions": [
+      "Row(period_end_month=672)",
+      "Row(period_end_month=673)"
+    ],
+    "selected": 2
+  },
+  "bucketed": {
+    "ddl": "CREATE TABLE lake.experiment_7809259879.bucketed (\n  sensor_id INT,\n  id BIGINT,\n  period_end TIMESTAMP)\nUSING iceberg\nPARTITIONED BY (months(period_end))\nCLUSTERED BY (sensor_id)\nINTO 4 BUCKETS\nLOCATION 's3://warehouse/experiment_7809259879/bucketed'\nTBLPROPERTIES (\n  'created-at' = '2026-12-16T13:45:21.856083222Z',\n  'current-snapshot-id' = '2277594544404168007',\n  'format' = 'iceberg/parquet',\n  'format-version' = '2',\n  'write.parquet.compression-codec' = 'zstd')\n",
+    "transforms": {
+      "period_end": "month",
+      "sensor_id": "bucket[4]"
+    },
+    "files": 4,
+    "bytes": 9975,
+    "partitions": [
+      "Row(period_end_month=672, sensor_id_bucket=0)",
+      "Row(period_end_month=673, sensor_id_bucket=3)",
+      "Row(period_end_month=673, sensor_id_bucket=0)",
+      "Row(period_end_month=672, sensor_id_bucket=3)"
+    ],
+    "selected": 2
+  },
+  "snapshot": 2277594544404168007,
+  "restored": 1000,
+  "differences": 0
+}

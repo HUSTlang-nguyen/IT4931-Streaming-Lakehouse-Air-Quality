@@ -36,3 +36,21 @@ Gold/ML dùng source /hours mean đã kiểm contract; không average raw cadenc
 CLI: inspect/backfill/live/replay/profile/start/stop/status/query/drain/process/smoke/dashboard/train/predict/test/benchmark. Lệnh và demo trong README/labs/docs/demo.md. .env secrets local ignored; không dump Compose config. Người dùng đã cho phép sửa Docker socket ngoài repo, đã sửa trước đó và engine hoạt động; không sửa lại/xóa volumes. Stop giữ dữ liệu. Source/model/auth/raw logs không ở Git. Final-verification.json giữ source SHA256 và checks; reports cũ ghi revision/dirty đúng lúc chạy, không thay hash quá khứ bằng commit tương lai.
 
 [Nhật ký](AGENT_WORK_LOG.md), [kế hoạch](../IMPLEMENTATION_PLAN.md), [báo cáo](../artifacts/README.md), [demo](demo.md), [thuyết trình](presentation-guide.md). Kiểm Git/process/artifact thực tế trước khi tin status; cập nhật context tại chỗ, log append-only sau checkpoint.
+
+## STEP-019 (16/12/2026)
+PR #2 đã merge vào main f39b307. Phase B trên feat/kappa-lakehouse-enhancement, giữ diff local. Đang kiểm tra runtime Mac ARM64.
+
+### STEP-020
+Mac ARM64 đã build Spark và MinIO, Redis healthy. Replay tổng hợp replay_mac01 có 1200 ACK. Đang kiểm tra storage, forecast fixture, integration và BI. Giữ live tách riêng. Xem artifacts/local (ignored) khi cần debug.
+
+### STEP-021
+20 integration pass, 4 live skip. Bảy benchmark và restore có bằng chứng. Đang kiểm thử recovery project riêng và BI. Mac không có OpenAQ key hoặc archive 180 ngày, dùng bốn mẫu thật và dữ liệu rehearsal tách riêng.
+
+### STEP-022
+Khôi phục sau sự cố trên branch Kappa. BI đang chạy, một query dashboard HTTP 400 cần xử lý. Recovery và benchmark có kết quả, không chạy lại.
+
+### STEP-023 · Mốc mới nhất
+Phase C trên feat/kappa-lakehouse-enhancement, base main f39b307. Viewer replay_mac01 đã đạt 9/9 chart data. Demo theo docs/demo.md, xem docs/review-guide.md và artifacts/reports/kappa-final-verification.json. Không khởi động thêm JVM khi BI đang chạy trên máy 8 GiB. Không có API key mới. Chờ review local, không commit hoặc push.
+
+### STEP-024 · Dashboard demo
+Dashboard mới ở http://localhost:18088/superset/dashboard/hanoi-environmental-intelligence/ dùng replay_mac01. Xem dashboards/intelligence/README.md và artifacts/reports/intelligence-viewer.json. Giữ artifacts/local/intelligence.json để tái provision đúng chart ID. Dashboard gốc giữ riêng. Chờ review local.

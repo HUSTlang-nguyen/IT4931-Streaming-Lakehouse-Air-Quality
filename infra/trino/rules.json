@@ -1,0 +1,15 @@
+{
+  "catalogs": [
+    {"user": "airquality|analyst", "catalog": "iceberg", "allow": "read-only"},
+    {"user": "airquality|analyst", "catalog": "system", "allow": "read-only"},
+    {"catalog": ".*", "allow": "none"}
+  ],
+  "tables": [
+    {"user": "airquality|analyst", "catalog": "iceberg", "schema": "live|replay_[a-z0-9_]+", "table": "hourly|daily|freshness|forecast_actual|model_metrics|ops_metrics", "privileges": ["SELECT"]},
+    {"user": "airquality", "catalog": "iceberg", "schema": "validation", "table": "smoke", "privileges": ["SELECT"]},
+    {"user": "airquality", "catalog": "iceberg", "schema": "experiment_[a-z0-9_]+", "privileges": ["SELECT"]},
+    {"catalog": "iceberg", "schema": "information_schema", "privileges": ["SELECT"]},
+    {"catalog": "system", "schema": "jdbc", "privileges": ["SELECT"]},
+    {"privileges": []}
+  ]
+}

@@ -8,8 +8,11 @@ import argparse
 import json
 import os
 import signal
+import time
 from pathlib import Path
 
+from air_quality.observability.streaming_metrics import flush
+from air_quality.processing.streaming_agg import start_serving
 from filelock import FileLock
 from pyspark.sql import functions as F
 
@@ -33,6 +36,8 @@ def ingest(namespace: str, topic: str, checkpoint: Path, continuous: bool, max_o
         raise ValueError("Namespace replay chỉ nhận topic replay")
     if namespace != "live" and not namespace.startswith("replay"):
         raise ValueError("Ingest namespace phải là live hoặc replay_*")
+    if namespace != "live" and checkpoint.resolve() == Path("checkpoints/spark/live").resolve():
+        raise ValueError("Replay requires its own checkpoint")
     checkpoint.mkdir(parents=True, exist_ok=True)
     with FileLock(checkpoint.parent / f"writer-{namespace}.lock", timeout=1):
         ensure_bucket()
@@ -43,7 +48,7 @@ def ingest(namespace: str, topic: str, checkpoint: Path, continuous: bool, max_o
                       .option("subscribe", topic).option("startingOffsets", "earliest")
                       .option("failOnDataLoss", "true").option("maxOffsetsPerTrigger", max_offsets).load())
 
-            def batch(frame, batch_id):
+            def ingest_batch(frame, batch_id):
                 modes = ("live", "backfill") if namespace == "live" else ("replay",)
                 good, dead = parse_kafka(frame, modes)
                 spark.sql(f"CREATE NAMESPACE IF NOT EXISTS lake.{namespace}")
@@ -61,18 +66,60 @@ def ingest(namespace: str, topic: str, checkpoint: Path, continuous: bool, max_o
                 atomic_json(Path(f"artifacts/local/ingest-{namespace}-{batch_id}.json"), report)
                 print(json.dumps(report), flush=True)
 
-            writer = stream.writeStream.foreachBatch(batch).option("checkpointLocation", str(checkpoint))
-            query = (writer.trigger(processingTime="60 seconds") if continuous else writer.trigger(availableNow=True)).start()
+            def batch(frame, batch_id):
+                # Both branches of parse_kafka materialize their input. Avoid counting a Kafka scan twice.
+                frame.persist()
+                try:
+                    ingest_batch(frame, batch_id)
+                finally:
+                    frame.unpersist()
+
+            writer = (stream.writeStream.queryName("history_" + namespace).foreachBatch(batch)
+                      .option("checkpointLocation", str(checkpoint)))
+            seconds = int(os.getenv("AQ_TRIGGER_SECONDS", "60"))
+            if seconds < 5:
+                raise ValueError("Expected trigger interval >= 5 seconds")
+            trigger = {"processingTime": f"{seconds} seconds"} if continuous else {"availableNow": True}
+            history = writer.trigger(**trigger).start()
+            seen = {}
+            if not continuous:
+                history.awaitTermination()
+            serving = start_serving(stream, namespace, checkpoint.parent / ("serving_" + namespace), continuous, f"{min(seconds, 30)} seconds")
+            queries = [history, *serving]
             if continuous:
-                signal.signal(signal.SIGTERM, lambda *_: query.stop())
-                while query.isActive:
+                stopping = False
+
+                def stop(*_: object) -> None:
+                    nonlocal stopping
+                    stopping = True
+
+                signal.signal(signal.SIGTERM, stop)
+                retry_at = 0.0
+                while not stopping:
+                    if not history.isActive:
+                        history.awaitTermination()
+                        raise RuntimeError("Historical query stopped")
+                    # A failed serving sink must not take down historical ingestion.
+                    if not all(q.isActive for q in serving) and time.monotonic() >= retry_at:
+                        for q in serving:
+                            if q.isActive:
+                                q.stop()
+                        serving = start_serving(stream, namespace, checkpoint.parent / ("serving_" + namespace), True)
+                        queries = [history, *serving]
+                        retry_at = time.monotonic() + 60
                     atomic_json(Path("artifacts/local/processor-heartbeat.json"), {
-                        "query_active": query.isActive, "status": query.status,
-                        "last_progress": query.lastProgress.get("timestamp") if query.lastProgress else None,
+                        "query_active": history.isActive, "status": history.status,
+                        "serving_active": all(q.isActive for q in serving),
+                        "last_progress": history.lastProgress.get("timestamp") if history.lastProgress else None,
                     })
-                    query.awaitTermination(30)
+                    flush(spark, namespace, queries, seen)
+                    history.awaitTermination(15)
+                for q in queries:
+                    if q.isActive:
+                        q.stop()
             else:
-                query.awaitTermination()
+                serving[-1].awaitTermination()
+                flush(spark, namespace, queries, seen)
         finally:
             spark.stop()
 

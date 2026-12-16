@@ -1,6 +1,6 @@
 # Kế hoạch triển khai và nghiệm thu
 
-Trạng thái: các lát cắt pipeline, dashboard, ML và thực nghiệm đã chạy; các tiêu chí đã có bằng chứng, bàn giao trong draft PR#2. [Prompt độc lập](GOAL_PROMPT.md) quy định Goal khi người dùng bắt đầu; [context](docs/IMPLEMENTATION_CONTEXT.md) ghi trạng thái thực tế.
+Trạng thái: các lát cắt pipeline, dashboard, ML và thực nghiệm đã chạy; các tiêu chí đã có bằng chứng, PR #2 đã merge vào main f39b307, mốc Kappa ở cuối file. [Prompt độc lập](GOAL_PROMPT.md) quy định Goal khi người dùng bắt đầu; [context](docs/IMPLEMENTATION_CONTEXT.md) ghi trạng thái thực tế.
 
 ## P0 — Scaffold (lượt chuẩn bị)
 
@@ -61,3 +61,12 @@ Trạng thái: các lát cắt pipeline, dashboard, ML và thực nghiệm đã 
 ## Quy tắc hoàn thành
 
 Chỉ hoàn thành Goal khi P1–P6 có bằng chứng. Thiếu key/API, semantic khoảng đo chưa rõ hoặc dữ liệu ML không đủ là blocker của tiêu chí liên quan; tiếp tục phần độc lập. Scaffold, fixture pass hoặc budget cạn không đồng nghĩa hoàn thành hệ thống.
+
+## Nghiệm thu Kappa trên Mac · 16/12/2026
+
+- [x] Spark ARM64, Redis, stateful windows, checkpoint và replay. Xem artifacts/reports/redis-streaming.md.
+- [x] Spark nâng cao, ML rehearsal và bảy benchmark. Xem artifacts/reports/spark-skills.md và scalability-benchmark.md.
+- [x] Monitoring, kiểm tra quyền, SIGKILL, restore và BI. Xem docs/course-requirements-audit.md.
+- [x] Workflow kiểm tra local, báo cáo, demo và bàn giao diff local.
+- [ ] OpenAQ live trên Mac và accuracy vector mới trên dữ liệu quan trắc thật còn thiếu key/archive.
+- [ ] GitHub Actions thực chạy nằm ngoài phạm vi không push.

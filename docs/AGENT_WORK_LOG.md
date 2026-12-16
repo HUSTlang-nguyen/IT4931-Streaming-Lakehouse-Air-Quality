@@ -189,3 +189,30 @@ Hash commit mới ghi ở STEP sau, tránh tự tham chiếu hash chứa chính 
 - PR#2 OPEN+draft đã attach; Git delivery dùng nhánh mới từ main78fffbb, không sửa PR#1 merged hay lịch sử đã push. Checklist và context được đồng bộ, final docs/evidence chuẩn bị commit/push cuối; sau xác nhận remote đồng bộ và tree sạch mới mark Goal complete.
 - Giới hạn bàn giao: RF không thắng persistence nhất quán; predict theo lần gọi; backtest không giả historical availability; raw physical interval chưa rõ, dùng source/hours;2station/local small scale, không claim compaction làm query nhanh hơn.
 - Tiếp tục sau bàn giao: dùng README/docs/demo/labs, không tự tạo Goal lại cho cùng công việc. Khi người dùng yêu cầu mở rộng, kiểm Git/PR/toolGoal hiện tại trước; không tự merge PR hoặc xóa volume.
+
+## STEP-019 — 16/12/2026 — feat/kappa-lakehouse-enhancement từ main f39b307
+PR #2 đã merge. Tạo branch local và khung final-report, course-requirements-audit theo phê duyệt. Tiếp theo kiểm tra runtime. Không commit/push.
+
+## STEP-020 — 16/12/2026 — feat/kappa-lakehouse-enhancement, base f39b307
+- Baseline .venv Python 3.13, pytest tests/unit -q 25 passed. Docker ARM64 8 CPU, 4106604544 bytes. Debian thiếu JRE 17.0.20.1. Build thành công với 17.0.21.1, pin lại phiên bản và suy ra JAVA_HOME. Đồng bộ runtime lock từ /opt/runtime-requirements.lock.
+- Redis health đạt. processing/streaming_agg.py dùng file sink Parquet cục bộ bền vững cho hai query cùng JVM để giảm tải catalog. Test Spark thật: watermark tới 12h, loại 07h, nhận 13h, 5 giờ hợp lệ trung bình 31. Re-run batch cùng version, restart và Append được kiểm tra. Tiếp theo đối soát qua Kafka.
+- Advanced analytics và rolling feature tests cùng streaming: 8 passed, 1 deselected (test cần Iceberg), 4 cảnh báo distutils. Chạy suite đầy đủ riêng. Không dùng kết quả này thay toàn bộ suite.
+- Synthetic replay_mac01 1200 ACK, không rejected/dead letter. Train hai mô hình replay riêng. Suite đầy đủ phát hiện lỗi storage và fixture forecast dùng đường dẫn cũ. Đang sửa và chạy lại.
+
+## STEP-021 — 16/12/2026 — feat/kappa-lakehouse-enhancement, base f39b307
+- Suite đầu 16 pass, 2 fail, 4 live skip. Iceberg SHOW CREATE TABLE trả CLUSTERED BY ... INTO 4 BUCKETS. Đổi test kiểm tra REST partition-spec theo source-id, giữ nguyên yêu cầu 4 bucket. Fixture forecast dùng manifest config.FEATURES và model_root/<namespace>. Rerun hai test reconciliation và forecast đạt.
+- Bảy cấu hình scripts/run_scalability.py, từ 1.000 đến 50.000 event tổng hợp. Số valid khớp ACK. Có dữ liệu CPU và RAM theo container. Xem artifacts/reports/scalability-benchmark.md. Health ghi 5 hàng, 1.220 cửa sổ khớp. Historical scan hai lần nên cache input trong batch.
+- Suite sau sửa: docker compose run spark python -m pytest tests/integration --run-integration với AQ_REHEARSAL=replay_mac01 đạt 20 passed, 4 live skipped, 10 warnings trong 131,20s. Restore bảng kiểm thử 1.000 hàng khớp hai chiều. Replay mẫu thật có 4 ACK, 4 parsed. S3 reader list/head thành công, PutObject bị từ chối. Tiếp tục fault và BI.
+
+## STEP-022 — 16/12/2026 — Khôi phục sau gián đoạn, feat/kappa-lakehouse-enhancement từ f39b307
+- Giữ nguyên 22 file tracked sửa và 38 file mới. Không có test/benchmark/browser script còn chạy. BI, Redis, MinIO, catalog đang chạy. Kafka dừng theo lịch chuyển profile. Recovery riêng đã dừng sau khi xác nhận 16 event đủ, 4 khóa Silver. Không chạy lại.
+- Trino trả 4 giá trị mẫu và 88 backtest. Viewer đọc 9 chart HTTP 200, tạo database HTTP 403. Browser có 1/9 POST HTTP 400 dù metadata đọc được. Tiếp tục xác định chart và kiểm tra lại trình duyệt, hoàn thiện tài liệu.
+
+## STEP-023 — 16/12/2026 — Phase C, feat/kappa-lakehouse-enhancement từ f39b307
+- Dashboard replay_mac01 có 8/9 POST thành công ban đầu. Export dataset operational có columns rỗng vì SQL lọc trước khi Superset suy schema. Chuyển lọc mode sang chart, giữ backtest tách biệt. Test unit mới pass. Script Chrome kiểm tra từng slice_id. Sau provision, 9/9 HTTP 200, 0 alert, ảnh output/playwright/kappa-verified.png. Không thay thế ảnh lỗi cũ.
+- Kiểm tra YAML, Compose config --quiet và pip check đạt. Không chạy lại fault hoặc benchmark. Bổ sung security, recovery, trino-replay, dashboard-browser, báo cáo bốn phần, 11 bài học, ma trận, demo và hướng dẫn review. Hạn chế còn lại trong docs/course-requirements-audit.md. Dừng cho nhóm review, chưa stage/commit/push/PR/merge.
+
+## STEP-024 — 16/12/2026 — Dashboard Environmental Intelligence, feat/kappa-lakehouse-enhancement từ f39b307
+- Thêm scripts/intelligence.py và dashboards/intelligence (CSS, hướng dẫn), scripts/check_intelligence.py, tài liệu demo và artifacts/reports/intelligence-viewer.json. Superset dashboard ID 2 dùng bốn dataset hiện có, chart 10–26 độc lập. Dashboard 1 vẫn có 9/9 POST 200, không sửa chart gốc.
+- Sửa nền Markdown và lề sau kiểm tra ảnh laptop. Loại request danh sách filter không có slice_id khỏi tập chart, vẫn kiểm HTTP. Chờ đủ ID sau khi Apply để tránh nhầm phản hồi tới muộn. Chrome viewer 1366×820 có 17/17 kết quả không rỗng, 12 canvas, chiều ngang 1366. Lọc trạm/chất áp dụng 11 chart, khoảng 02–05/01 cho 9 chart với 3 mốc ngày. Ảnh output/playwright/intelligence.png.
+- Giữ số event Bronze và các kết quả thử nghiệm theo artifact. Chỉ dùng replay, không chạy lại training/benchmark/recovery. Giữ diff local cho review.

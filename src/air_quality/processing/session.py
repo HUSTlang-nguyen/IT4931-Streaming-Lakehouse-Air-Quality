@@ -5,7 +5,7 @@ import os
 from pyspark.sql import SparkSession
 
 
-def spark_session(name: str = "air-quality") -> SparkSession:
+def spark_session(name: str = "air-quality", cores: int = 2) -> SparkSession:
     """Tạo local[2] trên runtime đã pin; timezone và secret redaction tường minh.
 
     local[2] là Spark thật chạy trên laptop, không giả lập master/worker nhàn
@@ -30,7 +30,9 @@ def spark_session(name: str = "air-quality") -> SparkSession:
         "spark.redaction.regex": "(?i)secret|password|token|access[.]?key|api[_-]?key",
         "spark.sql.catalog.lake.client.region": os.getenv("AWS_REGION", "us-east-1"),
     }
-    builder = SparkSession.builder.master("local[2]").appName(name)
+    if cores not in (1, 2):
+        raise ValueError("Expected 1 or 2 local cores")
+    builder = SparkSession.builder.master(f"local[{cores}]").appName(name)
     for key, value in settings.items():
         builder = builder.config(key, value)
     spark = builder.getOrCreate()

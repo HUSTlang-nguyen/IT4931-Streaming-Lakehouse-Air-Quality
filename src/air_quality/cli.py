@@ -50,7 +50,7 @@ def parser() -> argparse.ArgumentParser:
     for name in ("start", "stop", "status"):
         operation = commands.add_parser(name)
         if name == "start":
-            operation.add_argument("--services", nargs="+", choices=["kafka", "minio", "catalog", "postgres", "trino", "superset", "collector", "processor"])
+            operation.add_argument("--services", nargs="+", choices=["redis", "kafka", "minio", "catalog", "postgres", "trino", "superset", "collector", "processor"])
             operation.add_argument("--no-build", action="store_true")
     query = commands.add_parser("query", help="SQL qua Trino của stack local")
     query.add_argument("sql")

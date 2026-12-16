@@ -1,8 +1,16 @@
-# Air Quality Streaming Lakehouse
+# Kappa Streaming Lakehouse with NoSQL Serving Layer
 
 Python/PySpark phân tích PM2.5, PM10 tại ĐHBK và Công viên Nhân Chính, Hà Nội. Hai điểm quan trắc không đại diện toàn thành phố.
 
-**Đã chạy:** OpenAQ → Kafka → Spark → Iceberg/MinIO → Trino → Superset. Lịch sử nguồn 180 ngày có 202.041 bản ghi raw/hourly; Silver được đối chiếu tại snapshot cụ thể. Restart giữ nguyên dữ liệu, Silver không trùng khóa. RF/persistence, operational forecast và benchmark Iceberg đã chạy; xem [context](docs/IMPLEMENTATION_CONTEXT.md) để biết checkpoint mới nhất.
+**Mốc lịch sử 24/10/2026.** OpenAQ → Kafka → Spark → Iceberg/MinIO → Trino → Superset. Lịch sử nguồn 180 ngày có 202.041 bản ghi raw/hourly; Silver được đối chiếu tại snapshot cụ thể. Restart giữ nguyên dữ liệu, Silver không trùng khóa. RF/persistence, operational forecast và benchmark Iceberg đã chạy; xem [context](docs/IMPLEMENTATION_CONTEXT.md) để biết checkpoint mới nhất.
+
+## MacBook và phiên bản Kappa
+
+Bắt đầu từ [demo macOS](docs/demo.md). Chạy lần lượt nhóm ingest và BI trên máy 8 GiB. Redis nội bộ giữ window 6 giờ trượt mỗi giờ, watermark 3 giờ. Iceberg lưu lịch sử và vẫn nhận correction đến muộn. Ba query có checkpoint độc lập. Không có giao dịch phân tán giữa hai sink.
+
+- [Kiến trúc](docs/architecture.md) · [Báo cáo IT4931](docs/final-report.md) · [Ma trận yêu cầu](docs/course-requirements-audit.md)
+- [Spark](artifacts/reports/spark-skills.md) · [Benchmark](artifacts/reports/scalability-benchmark.md) · [Kiểm tra quyền](docs/security.md)
+- Trino dùng identity MinIO riêng. Dùng CLI start để tạo quyền trước khi truy vấn. Model cũ cần train lại vì vector feature thay đổi. Báo cáo chạy mới lưu ở artifacts/local theo namespace.
 
 ## Chạy trên Windows / PowerShell
 
@@ -22,7 +30,7 @@ docker compose --env-file .env -f infra/compose.yaml --profile pipeline stop col
 .venv/Scripts/python.exe -m air_quality.cli dashboard
 ```
 
-`start` tạo các credential local còn trống, giữ credential đã có, build image pinned và mở continuous Collector/processor. Lần đầu build MinIO source/Spark có thể lâu. Có thể chỉ mở core bằng `start --services kafka minio catalog postgres trino superset` nếu chưa có API key. Trong khi lịch sử được tải, các bảng chưa đầy đủ; kiểm tra báo cáo coverage thay vì chờ count ước lượng.
+`start` tạo các credential local còn trống, giữ credential đã có, build image pinned và mở continuous Collector/processor. Lần đầu build MinIO source/Spark có thể lâu. Có thể chỉ mở core bằng `start --services kafka minio catalog redis postgres trino superset` nếu chưa có API key. Trong khi lịch sử được tải, các bảng chưa đầy đủ; kiểm tra báo cáo coverage thay vì chờ count ước lượng.
 
 Dashboard: [Superset local](http://localhost:18088/superset/dashboard/air-quality-hanoi/). Tài khoản/password xem `.env` local bằng editor; không dùng credential mẫu chung. Trino: localhost:18080; Kafka external: localhost:19092. Ports chỉ bind loopback.
 
@@ -41,6 +49,8 @@ docker compose --env-file .env -f infra/compose.yaml --profile pipeline stop pro
 `stop` giữ volumes; không chạy `down -v`. `predict` phát hành theo lần gọi; không có scheduler ML nền. Gọi lại sau một giờ hoặc qua lịch vận hành do người dùng thiết lập. Backtest được ghi riêng operational, không xem dữ liệu lịch sử tải hôm nay là dữ liệu đã có trong quá khứ. Xem [Lab 06](labs/06-forecasting.md).
 
 ## Thiết kế và bằng chứng
+
+Nhánh serving tách sau validation. Spark dedup → Parquet append → window → Redis, độc lập với luồng lịch sử dưới đây.
 
 ```text
 OpenAQ v3 → Collector → Kafka → Spark Structured Streaming
@@ -61,4 +71,4 @@ Gold dùng mean nguồn `/hours`, không tự bình quân raw timestamp 5 phút 
 
 ## GitHub
 
-[Repository](https://github.com/HUSTlang-nguyen/IT4931-Streaming-Lakehouse-Air-Quality), nhánh `feat/lakehouse-ml-completion`, [draft PR #2](https://github.com/HUSTlang-nguyen/IT4931-Streaming-Lakehouse-Air-Quality/pull/2). Không tự merge. Chỉ commit code, config, lock, fixture/báo cáo nhỏ sạch secret; raw/model/checkpoint/cache local được ignore.
+[Repository](https://github.com/HUSTlang-nguyen/IT4931-Streaming-Lakehouse-Air-Quality), nhánh local `feat/kappa-lakehouse-enhancement` từ main f39b307 sau khi merge [PR #2](https://github.com/HUSTlang-nguyen/IT4931-Streaming-Lakehouse-Air-Quality/pull/2). Không tự merge. Chỉ commit code, config, lock, fixture/báo cáo nhỏ sạch secret; raw/model/checkpoint/cache local được ignore.
