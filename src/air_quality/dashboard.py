@@ -100,7 +100,7 @@ def dashboard_spec() -> dict:
         WHERE h.parameter_name='pm25'"""
     operational_sql = """SELECT *, format_datetime(target_time AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Ho_Chi_Minh',
         'yyyy-MM-dd HH:mm') AS target_local, format_datetime(issued_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Ho_Chi_Minh',
-        'yyyy-MM-dd HH:mm:ss') AS issued_local FROM iceberg.live.forecast_actual WHERE mode='operational'"""
+        'yyyy-MM-dd HH:mm:ss') AS issued_local FROM iceberg.live.forecast_actual"""
     return {
         "title": "Chất lượng không khí Hà Nội", "slug": "air-quality-hanoi",
         "datasets": {
@@ -162,7 +162,13 @@ def form_data(chart: dict, dataset_id: int) -> dict:
         if chart["dataset"] == "daily":
             form["order_by_cols"] = [json.dumps(["local_date", False])]
         elif chart["dataset"] == "operational_forecasts":
+            # Superset infers virtual columns from sample rows. A replay has only backtests.
+            # Filter at chart level so an empty operational result still has a known schema.
+            form["adhoc_filters"] = [{"expressionType": "SIMPLE", "subject": "mode", "operator": "==",
+                                       "comparator": "operational", "clause": "WHERE", "filterOptionName": "mode"}]
             form["order_by_cols"] = [json.dumps(["target_time", False])]
+    if chart.get("replay"):
+        form["time_range"] = "No filter"
     return form
 
 
@@ -176,7 +182,7 @@ def export_native(client: SupersetClient, dashboard_id: int, destination: Path) 
     response = client.http.get("/api/v1/dashboard/export/", params={"q": f"!({dashboard_id})"})
     if response.status_code != 200:
         raise RuntimeError(f"Superset native export HTTP {response.status_code}")
-    secrets = [os.getenv(key) for key in ("OPENAQ_API_KEY", "MINIO_ROOT_PASSWORD", "POSTGRES_PASSWORD", "SUPERSET_SECRET_KEY", "SUPERSET_ADMIN_PASSWORD")]
+    secrets = [os.getenv(key) for key in ("OPENAQ_API_KEY", "MINIO_ROOT_PASSWORD", "POSTGRES_PASSWORD", "SUPERSET_SECRET_KEY", "SUPERSET_ADMIN_PASSWORD", "AQ_VIEWER_PASSWORD", "TRINO_S3_PASSWORD")]
     archive = zipfile.ZipFile(io.BytesIO(response.content))
     files = []
     pending = []
@@ -200,7 +206,8 @@ def export_native(client: SupersetClient, dashboard_id: int, destination: Path) 
     for target, content in pending:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8", newline="\n")
-    private_archive = ROOT / "output/playwright/dashboard-native.zip"
+    private_archive = (ROOT / "output/playwright/dashboard-native.zip" if destination == ROOT / "dashboards/export"
+                       else destination.parent / "dashboard-native.zip")
     private_archive.parent.mkdir(parents=True, exist_ok=True)
     private_archive.write_bytes(response.content)
     return files
@@ -249,7 +256,26 @@ def provision(env_file: Path) -> dict:
     """Tạo/update database→datasets→charts→layout; export spec không chứa credentials."""
     spec = dashboard_spec()
     from air_quality.operations import query_trino
-    tables = {row[0] for row in query_trino("SHOW TABLES FROM iceberg.live")["data"]}
+    namespace = os.getenv("AQ_DASHBOARD_NAMESPACE", "live")
+    if not re.fullmatch(r"live|replay_[a-z0-9_]{1,33}", namespace):
+        raise ValueError("Expected live or replay namespace")
+    tables = {row[0] for row in query_trino(f"SHOW TABLES FROM iceberg.{namespace}")["data"]}
+    if "ops_metrics" in tables:
+        spec["datasets"]["health"] = {"table_name": "pipeline_health", "schema": "live",
+            "sql": (ROOT / "sql/pipeline-health.sql").read_text()}
+        spec["charts"].append({"name": "AQ • Pipeline Health", "dataset": "health", "type": "table",
+            "columns": ["observed_at", "query_name", "input_rows_per_second", "processed_rows_per_second",
+                        "batch_duration_ms", "state_rows_total", "kafka_backlog"]})
+    if namespace != "live":
+        spec["title"] += " — " + namespace
+        spec["slug"] += "-" + namespace.replace("_", "-")
+        for source in spec["datasets"].values():
+            sql = source.get("sql", "SELECT * FROM iceberg.live." + source["table_name"])
+            source.update(schema=namespace, table_name=namespace + "_" + source["table_name"],
+                          sql=sql.replace("iceberg.live.", f"iceberg.{namespace}."))
+        for chart in spec["charts"]:
+            chart["name"] = namespace + " • " + chart["name"]
+            chart["replay"] = True
     if not {"forecast_actual", "model_metrics"}.issubset(tables):
         spec["datasets"] = {key: value for key, value in spec["datasets"].items()
                             if key not in {"forecast_comparison", "operational_forecasts", "model_metrics"}}
@@ -323,8 +349,13 @@ def provision(env_file: Path) -> dict:
                                           "sliceName": spec["charts"][index]["name"], "uuid": identities[chart_id]}}
         client.request("PUT", f"/api/v1/dashboard/{dashboard_id}", json={"position_json": json.dumps(layout),
                        "json_metadata": json.dumps({"refresh_frequency": 60, "color_scheme": "supersetColors"})})
-        exported = export_native(client, dashboard_id, ROOT / "dashboards/export")
-        (ROOT / "dashboards/air-quality-spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if namespace != "live":
+            layout["SOURCE-NOTE"]["meta"]["code"] = f"**Replay · {namespace}** — Dữ liệu kiểm thử, không phải quan trắc trực tiếp."
+            client.request("PUT", f"/api/v1/dashboard/{dashboard_id}", json={"position_json": json.dumps(layout)})
+        output = ROOT / "dashboards" if namespace == "live" else ROOT / "artifacts/local" / namespace
+        output.mkdir(parents=True, exist_ok=True)
+        exported = export_native(client, dashboard_id, output / "export")
+        (output / "air-quality-spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         result = {"dashboard_id": dashboard_id, "chart_ids": chart_ids, "dataset_ids": dataset_ids,
                   "url": f"http://localhost:18088/superset/dashboard/{spec['slug']}/", "native_export_files": exported}
         (ROOT / "artifacts/local/dashboard-provision.json").write_text(json.dumps(result, indent=2) + "\n")

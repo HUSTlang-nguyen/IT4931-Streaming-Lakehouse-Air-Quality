@@ -1,0 +1,57 @@
+{
+  "sample": [
+    [
+      13502151,
+      22.5
+    ],
+    [
+      13502152,
+      29.2
+    ],
+    [
+      13502153,
+      39.7
+    ],
+    [
+      13502154,
+      7.79
+    ]
+  ],
+  "progress": [
+    [
+      "history_replay_sample_84152666a0",
+      0,
+      4
+    ],
+    [
+      "dedup_replay_sample_84152666a0",
+      0,
+      4
+    ],
+    [
+      "dedup_replay_sample_84152666a0",
+      1,
+      0
+    ],
+    [
+      "windows_replay_sample_84152666a0",
+      0,
+      4
+    ],
+    [
+      "windows_replay_sample_84152666a0",
+      1,
+      0
+    ]
+  ],
+  "backtest": [
+    [
+      88
+    ]
+  ],
+  "health": [
+    [
+      5
+    ]
+  ]
+}

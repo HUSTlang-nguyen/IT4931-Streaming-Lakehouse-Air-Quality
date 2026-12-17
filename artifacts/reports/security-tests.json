@@ -1,0 +1,30 @@
+{
+  "superset_viewer": {
+    "chart_status": {
+      "1": 200,
+      "2": 200,
+      "3": 200,
+      "4": 200,
+      "5": 200,
+      "6": 200,
+      "7": 200,
+      "8": 200,
+      "9": 200
+    },
+    "dashboard": 200,
+    "create_database": 403
+  },
+  "trino": {
+    "hourly": {
+      "analyst": 1200,
+      "airquality": 1200
+    },
+    "bronze": "denied",
+    "insert_plan": "denied"
+  },
+  "s3": {
+    "list_and_head": "allowed",
+    "put_probe": "AccessDenied"
+  },
+  "scope": "Local Compose, 2026-12-16, replay_mac01"
+}

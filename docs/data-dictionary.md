@@ -39,3 +39,10 @@ Current PM2.5, lag1/2/3/24 giờ theo timestamp, hour_of_day UTC+7. Target=curre
 Operational input phải thu trước issued_at, target chưa hết hạn; input quá90 phút hoặc target đã qua bị suppress. Backtest issued_at là lúc chạy đánh giá hôm nay, mode=backtest, không giả issue timestamp lịch sử. manifest chứa model path, version/config/seed/splits/data snapshot/code provenance. Model binaries ở volume ignored.
 
 Source coverage: số hourly bins có /hours hợp lệ trên số bins lịch sử, không phải độ chính xác cảm biến. Daily coverage=valid_hours/24, luôn trình bày ngày biên/hiện tại chưa đầy đủ. Khoảng thiếu dài nhất là timestamp gap87h, tương ứng86 bins giữa hai điểm hợp lệ.
+
+## Kappa serving và telemetry
+
+- Key `aq:v1:<namespace>:window:<location_id>:<sensor_id>:<parameter_name>:hours:<unit>:<window_start_utc>`. Các timestamp ISO UTC có dấu hai chấm, nên đọc trường hash thay vì split key theo số đoạn cố định.
+- Hash gồm các chiều, window_start, window_end, valid_hours, expected_hours, coverage_percent, min_value, max_value, avg_value, stddev_value (population), generation và batch_id. Null lưu chuỗi rỗng. Đơn vị µg/m³. Coverage là valid_hours/6, window đang mở hoặc sát biên dataset có thể thấp. TTL tính từ lần cập nhật hợp lệ gần nhất theo đồng hồ Redis.
+- Iceberg ops_metrics có khóa query_id + batch_id, run_id thay đổi khi restart. observed_at là timestamp ISO UTC của trigger. Batch duration tính bằng ms, memory bằng byte, rate bằng hàng/s. Kafka backlog đo theo bản đồ latestOffset − endOffset của cùng partition. Null nghĩa là thiếu dữ liệu. state_rows_total là tổng số hàng state của query. Không cộng input_rows của các nhánh để ước tính lượng đo.
+- Features bổ sung mean_24h, std_24h (population) và valid_hours_24h trên (t−24h,t]. Không impute. Model namespace replay có thư mục con riêng. Phiên bản cũ cần huấn luyện lại.

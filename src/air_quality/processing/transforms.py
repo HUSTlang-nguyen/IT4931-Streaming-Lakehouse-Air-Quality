@@ -45,7 +45,7 @@ def parse_kafka(frame: DataFrame, allowed_modes: tuple[str, ...] = ("live", "bac
     return good, dead
 
 
-def normalize(frame: DataFrame) -> DataFrame:
+def normalize(frame: DataFrame, *, virtual_sensors: int = 0) -> DataFrame:
     """Chuẩn hóa theo field nguồn, đánh cờ riêng value/unit/period/flags/metadata.
 
     Chỉ chuẩn hóa hai Unicode glyph micro; không tự đổi mg/m³ sang µg/m³.
@@ -65,6 +65,10 @@ def normalize(frame: DataFrame) -> DataFrame:
     for sensor in SENSORS:
         known = known | ((F.col("sensor_id") == sensor.sensor_id) & (F.col("location_id") == sensor.location_id)
                          & (F.col("parameter_name") == sensor.parameter))
+    if virtual_sensors:
+        known = ((F.col("ingest_mode") == "benchmark") & (F.col("parameter_name") == "pm25")
+                 & F.col("sensor_id").between(8000000, 8000000 + virtual_sensors - 1)
+                 & (F.col("location_id") == F.col("sensor_id") + 1000000))
     invalid_value = F.col("value").isNull() | F.isnan("value") | (F.abs(F.col("value")) == float("inf")) | (F.col("value") < 0)
     invalid_period = (F.col("period_start").isNull() | F.col("period_end").isNull()
                       | (F.col("period_end") <= F.col("period_start")))

@@ -16,7 +16,7 @@ from dotenv import dotenv_values, set_key
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SERVICES = ("kafka", "minio", "catalog", "postgres", "trino", "superset", "collector", "processor")
+SERVICES = ("redis", "kafka", "minio", "catalog", "postgres", "trino", "superset", "collector", "processor")
 
 
 def prepare_credentials(env_file: Path) -> None:
@@ -29,7 +29,7 @@ def prepare_credentials(env_file: Path) -> None:
     env_file.touch(exist_ok=True)
     existing = dotenv_values(env_file)
     defaults = {"MINIO_ROOT_USER": "airquality", "SUPERSET_ADMIN_USERNAME": "admin"}
-    for key in ("MINIO_ROOT_USER", "MINIO_ROOT_PASSWORD", "POSTGRES_PASSWORD", "SUPERSET_SECRET_KEY",
+    for key in ("AQ_VIEWER_PASSWORD", "TRINO_S3_USER", "TRINO_S3_PASSWORD", "MINIO_ROOT_USER", "MINIO_ROOT_PASSWORD", "POSTGRES_PASSWORD", "SUPERSET_SECRET_KEY",
                 "SUPERSET_ADMIN_USERNAME", "SUPERSET_ADMIN_PASSWORD"):
         if not existing.get(key) and not os.getenv(key):
             set_key(str(env_file), key, defaults.get(key, secrets.token_urlsafe(32)))
@@ -62,6 +62,16 @@ def start(env_file: Path, services: list[str] | None = None, build: bool = True)
     context = evidence_context()
     environment = {**os.environ, "AIR_QUALITY_CODE_REVISION": context["code_revision"] or "unknown",
                    "AIR_QUALITY_CODE_DIRTY": str(context["working_tree_dirty"]).lower()}
+    if "trino" in selected:
+        compose(env_file, "up", "-d", "--wait", *(["--build"] if build else []), "minio")
+        values = dotenv_values(env_file)
+        keys = ("TRINO_S3_USER", "TRINO_S3_PASSWORD")
+        credentials = {key: os.environ.get(key) or values[key] for key in keys}
+        folder = ROOT / "infra/minio"
+        compose(env_file, "run", "--rm", "--no-deps", "--entrypoint", "python",
+                "-e", keys[0], "-e", keys[1], "-v", f"{folder}/provision_access.py:/provision.py:ro",
+                "-v", f"{folder}/trino-readonly-policy.json:/policy.json:ro", "minio", "/provision.py",
+                environment={**environment, **credentials})
     compose(env_file, "--profile", "pipeline", "up", "-d", "--wait", "--wait-timeout", "240",
             *(["--build"] if build else []), *selected, environment=environment)
     if "catalog" in selected:
@@ -126,13 +136,13 @@ def wait_for_http(endpoint: str, timeout: float = 90) -> None:
     raise RuntimeError(f"Service chưa sẵn sàng sau {timeout}s: {endpoint}")
 
 
-def query_trino(sql: str, endpoint: str = "http://localhost:18080") -> dict:
+def query_trino(sql: str, endpoint: str = "http://localhost:18080", *, user: str = "airquality") -> dict:
     """Đọc toàn bộ pages của Trino REST protocol; chỉ trả rows khi query không lỗi.
 
     nextUri chứa host nội bộ trong vài deployment, vì vậy giữ path/query nhưng
     dùng lại endpoint đã cấu hình. Không gửi credential/provider API key.
     """
-    headers = {"X-Trino-User": "airquality", "X-Trino-Catalog": "iceberg", "X-Trino-Schema": "live"}
+    headers = {"X-Trino-User": user, "X-Trino-Catalog": "iceberg", "X-Trino-Schema": "live"}
     data: list = []
     columns: list = []
     with httpx.Client(timeout=120) as client:

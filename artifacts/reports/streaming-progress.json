@@ -1,0 +1,675 @@
+{
+  "key": "aq:v1:replay_d7b31897bc:window:4946813:13502154:pm25:hours:µg/m³:2026-01-01T10:00:00+00:00",
+  "value": {
+    "generation": "c57b34391eaa45e7b67b0d7515aff857",
+    "batch_id": "7",
+    "location_id": "4946813",
+    "sensor_id": "13502154",
+    "parameter_name": "pm25",
+    "series_kind": "hours",
+    "unit": "µg/m³",
+    "window_start": "2026-01-01T10:00:00+00:00",
+    "window_end": "2026-01-01T16:00:00+00:00",
+    "valid_hours": "5",
+    "expected_hours": "6",
+    "coverage_percent": "83.33333333333333",
+    "avg_value": "31.0",
+    "min_value": "10.0",
+    "max_value": "50.0",
+    "stddev_value": "14.2828568570857"
+  },
+  "ttl": 172795,
+  "append_rows": 2,
+  "progress": [
+    [
+      {
+        "name": "dedup_replay_d7b31897bc",
+        "batchId": 0,
+        "timestamp": "2026-12-16T13:46:38.001Z",
+        "numInputRows": 3,
+        "eventTime": {
+          "avg": "2026-01-01T10:20:00.000Z",
+          "max": "2026-01-01T11:00:00.000Z",
+          "min": "2026-01-01T10:00:00.000Z",
+          "watermark": "1970-01-01T00:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "dedupeWithinWatermark",
+            "numRowsTotal": 2,
+            "numRowsUpdated": 2,
+            "allUpdatesTimeMs": 269,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 1,
+            "commitTimeMs": 31,
+            "memoryUsedBytes": 1040,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 0,
+              "loadedMapCacheMissCount": 0,
+              "numDroppedDuplicateRows": 1,
+              "stateOnCurrentVersionSizeBytes": 752
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 1096,
+          "commitOffsets": 16,
+          "getBatch": 40,
+          "latestOffset": 35,
+          "queryPlanning": 127,
+          "triggerExecution": 1350,
+          "walCommit": 23
+        }
+      },
+      {
+        "name": "dedup_replay_d7b31897bc",
+        "batchId": 1,
+        "timestamp": "2026-12-16T13:46:39.364Z",
+        "numInputRows": 0,
+        "eventTime": {
+          "watermark": "2026-01-01T08:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "dedupeWithinWatermark",
+            "numRowsTotal": 2,
+            "numRowsUpdated": 0,
+            "allUpdatesTimeMs": 8,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 0,
+            "commitTimeMs": 41,
+            "memoryUsedBytes": 1496,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 2,
+              "loadedMapCacheMissCount": 0,
+              "numDroppedDuplicateRows": 0,
+              "stateOnCurrentVersionSizeBytes": 744
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 302,
+          "commitOffsets": 13,
+          "getBatch": 0,
+          "latestOffset": 2,
+          "queryPlanning": 15,
+          "triggerExecution": 357,
+          "walCommit": 17
+        }
+      },
+      {
+        "name": "dedup_replay_d7b31897bc",
+        "batchId": 2,
+        "timestamp": "2026-12-16T13:46:43.000Z",
+        "numInputRows": 1,
+        "eventTime": {
+          "avg": "2026-01-01T14:00:00.000Z",
+          "max": "2026-01-01T14:00:00.000Z",
+          "min": "2026-01-01T14:00:00.000Z",
+          "watermark": "2026-01-01T08:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "dedupeWithinWatermark",
+            "numRowsTotal": 3,
+            "numRowsUpdated": 1,
+            "allUpdatesTimeMs": 32,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 0,
+            "commitTimeMs": 120,
+            "memoryUsedBytes": 1728,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 4,
+              "loadedMapCacheMissCount": 0,
+              "numDroppedDuplicateRows": 0,
+              "stateOnCurrentVersionSizeBytes": 984
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 502,
+          "commitOffsets": 17,
+          "getBatch": 13,
+          "latestOffset": 29,
+          "queryPlanning": 79,
+          "triggerExecution": 661,
+          "walCommit": 18
+        }
+      },
+      {
+        "name": "dedup_replay_d7b31897bc",
+        "batchId": 3,
+        "timestamp": "2026-12-16T13:46:44.002Z",
+        "numInputRows": 0,
+        "eventTime": {
+          "watermark": "2026-01-01T11:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "dedupeWithinWatermark",
+            "numRowsTotal": 3,
+            "numRowsUpdated": 0,
+            "allUpdatesTimeMs": 8,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 0,
+            "commitTimeMs": 44,
+            "memoryUsedBytes": 1760,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 6,
+              "loadedMapCacheMissCount": 0,
+              "numDroppedDuplicateRows": 0,
+              "stateOnCurrentVersionSizeBytes": 984
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 247,
+          "commitOffsets": 17,
+          "getBatch": 0,
+          "latestOffset": 8,
+          "queryPlanning": 29,
+          "triggerExecution": 322,
+          "walCommit": 16
+        }
+      },
+      {
+        "name": "dedup_replay_d7b31897bc",
+        "batchId": 4,
+        "timestamp": "2026-12-16T13:46:47.001Z",
+        "numInputRows": 1,
+        "eventTime": {
+          "avg": "2026-01-01T15:00:00.000Z",
+          "max": "2026-01-01T15:00:00.000Z",
+          "min": "2026-01-01T15:00:00.000Z",
+          "watermark": "2026-01-01T11:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "dedupeWithinWatermark",
+            "numRowsTotal": 4,
+            "numRowsUpdated": 1,
+            "allUpdatesTimeMs": 22,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 0,
+            "commitTimeMs": 29,
+            "memoryUsedBytes": 2008,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 8,
+              "loadedMapCacheMissCount": 0,
+              "numDroppedDuplicateRows": 0,
+              "stateOnCurrentVersionSizeBytes": 1232
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 286,
+          "commitOffsets": 15,
+          "getBatch": 9,
+          "latestOffset": 30,
+          "queryPlanning": 52,
+          "triggerExecution": 424,
+          "walCommit": 26
+        }
+      },
+      {
+        "name": "dedup_replay_d7b31897bc",
+        "batchId": 5,
+        "timestamp": "2026-12-16T13:46:48.005Z",
+        "numInputRows": 0,
+        "eventTime": {
+          "watermark": "2026-01-01T12:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "dedupeWithinWatermark",
+            "numRowsTotal": 4,
+            "numRowsUpdated": 0,
+            "allUpdatesTimeMs": 70,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 0,
+            "commitTimeMs": 126,
+            "memoryUsedBytes": 2064,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 10,
+              "loadedMapCacheMissCount": 0,
+              "numDroppedDuplicateRows": 0,
+              "stateOnCurrentVersionSizeBytes": 1248
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 467,
+          "commitOffsets": 17,
+          "getBatch": 0,
+          "latestOffset": 7,
+          "queryPlanning": 17,
+          "triggerExecution": 531,
+          "walCommit": 19
+        }
+      },
+      {
+        "name": "dedup_replay_d7b31897bc",
+        "batchId": 6,
+        "timestamp": "2026-12-16T13:46:51.001Z",
+        "numInputRows": 2,
+        "eventTime": {
+          "avg": "2026-01-01T10:00:00.000Z",
+          "max": "2026-01-01T13:00:00.000Z",
+          "min": "2026-01-01T07:00:00.000Z",
+          "watermark": "2026-01-01T12:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "dedupeWithinWatermark",
+            "numRowsTotal": 5,
+            "numRowsUpdated": 1,
+            "allUpdatesTimeMs": 15,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 0,
+            "commitTimeMs": 34,
+            "memoryUsedBytes": 2320,
+            "numRowsDroppedByWatermark": 1,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 12,
+              "loadedMapCacheMissCount": 0,
+              "numDroppedDuplicateRows": 0,
+              "stateOnCurrentVersionSizeBytes": 1488
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 279,
+          "commitOffsets": 12,
+          "getBatch": 12,
+          "latestOffset": 34,
+          "queryPlanning": 79,
+          "triggerExecution": 432,
+          "walCommit": 13
+        }
+      },
+      {
+        "name": "dedup_replay_d7b31897bc",
+        "batchId": 7,
+        "timestamp": "2026-12-16T13:46:54.001Z",
+        "numInputRows": 2,
+        "eventTime": {
+          "avg": "2026-01-01T13:00:00.000Z",
+          "max": "2026-01-01T13:00:00.000Z",
+          "min": "2026-01-01T13:00:00.000Z",
+          "watermark": "2026-01-01T12:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "dedupeWithinWatermark",
+            "numRowsTotal": 6,
+            "numRowsUpdated": 1,
+            "allUpdatesTimeMs": 16,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 0,
+            "commitTimeMs": 31,
+            "memoryUsedBytes": 2624,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 14,
+              "loadedMapCacheMissCount": 0,
+              "numDroppedDuplicateRows": 1,
+              "stateOnCurrentVersionSizeBytes": 1760
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 317,
+          "commitOffsets": 44,
+          "getBatch": 11,
+          "latestOffset": 30,
+          "queryPlanning": 81,
+          "triggerExecution": 501,
+          "walCommit": 14
+        }
+      }
+    ],
+    [
+      {
+        "name": "windows_replay_d7b31897bc",
+        "batchId": 0,
+        "timestamp": "2026-12-16T13:46:40.006Z",
+        "numInputRows": 2,
+        "eventTime": {
+          "avg": "2026-01-01T10:30:00.000Z",
+          "max": "2026-01-01T11:00:00.000Z",
+          "min": "2026-01-01T10:00:00.000Z",
+          "watermark": "1970-01-01T00:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "stateStoreSave",
+            "numRowsTotal": 7,
+            "numRowsUpdated": 7,
+            "allUpdatesTimeMs": 24,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 1,
+            "commitTimeMs": 26,
+            "memoryUsedBytes": 3920,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 0,
+              "loadedMapCacheMissCount": 0,
+              "stateOnCurrentVersionSizeBytes": 3632
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 805,
+          "commitOffsets": 15,
+          "getBatch": 16,
+          "latestOffset": 70,
+          "queryPlanning": 92,
+          "triggerExecution": 1044,
+          "walCommit": 43
+        }
+      },
+      {
+        "name": "windows_replay_d7b31897bc",
+        "batchId": 1,
+        "timestamp": "2026-12-16T13:46:41.052Z",
+        "numInputRows": 0,
+        "eventTime": {
+          "watermark": "2026-01-01T08:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "stateStoreSave",
+            "numRowsTotal": 7,
+            "numRowsUpdated": 0,
+            "allUpdatesTimeMs": 2,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 2,
+            "commitTimeMs": 25,
+            "memoryUsedBytes": 4592,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 4,
+              "loadedMapCacheMissCount": 0,
+              "stateOnCurrentVersionSizeBytes": 3600
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 304,
+          "commitOffsets": 13,
+          "getBatch": 0,
+          "latestOffset": 3,
+          "queryPlanning": 38,
+          "triggerExecution": 385,
+          "walCommit": 21
+        }
+      },
+      {
+        "name": "windows_replay_d7b31897bc",
+        "batchId": 2,
+        "timestamp": "2026-12-16T13:46:44.002Z",
+        "numInputRows": 1,
+        "eventTime": {
+          "avg": "2026-01-01T14:00:00.000Z",
+          "max": "2026-01-01T14:00:00.000Z",
+          "min": "2026-01-01T14:00:00.000Z",
+          "watermark": "2026-01-01T08:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "stateStoreSave",
+            "numRowsTotal": 10,
+            "numRowsUpdated": 6,
+            "allUpdatesTimeMs": 18,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 0,
+            "commitTimeMs": 20,
+            "memoryUsedBytes": 6864,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 8,
+              "loadedMapCacheMissCount": 0,
+              "stateOnCurrentVersionSizeBytes": 5088
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 543,
+          "commitOffsets": 13,
+          "getBatch": 10,
+          "latestOffset": 29,
+          "queryPlanning": 53,
+          "triggerExecution": 674,
+          "walCommit": 22
+        }
+      },
+      {
+        "name": "windows_replay_d7b31897bc",
+        "batchId": 3,
+        "timestamp": "2026-12-16T13:46:45.003Z",
+        "numInputRows": 0,
+        "eventTime": {
+          "watermark": "2026-01-01T11:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "stateStoreSave",
+            "numRowsTotal": 9,
+            "numRowsUpdated": 0,
+            "allUpdatesTimeMs": 0,
+            "numRowsRemoved": 1,
+            "allRemovalsTimeMs": 8,
+            "commitTimeMs": 28,
+            "memoryUsedBytes": 6208,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 12,
+              "loadedMapCacheMissCount": 0,
+              "stateOnCurrentVersionSizeBytes": 4784
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 257,
+          "commitOffsets": 13,
+          "getBatch": 8,
+          "latestOffset": 32,
+          "queryPlanning": 30,
+          "triggerExecution": 354,
+          "walCommit": 11
+        }
+      },
+      {
+        "name": "windows_replay_d7b31897bc",
+        "batchId": 4,
+        "timestamp": "2026-12-16T13:46:48.005Z",
+        "numInputRows": 1,
+        "eventTime": {
+          "avg": "2026-01-01T15:00:00.000Z",
+          "max": "2026-01-01T15:00:00.000Z",
+          "min": "2026-01-01T15:00:00.000Z",
+          "watermark": "2026-01-01T11:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "stateStoreSave",
+            "numRowsTotal": 10,
+            "numRowsUpdated": 6,
+            "allUpdatesTimeMs": 17,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 1,
+            "commitTimeMs": 23,
+            "memoryUsedBytes": 8080,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 16,
+              "loadedMapCacheMissCount": 0,
+              "stateOnCurrentVersionSizeBytes": 5632
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 669,
+          "commitOffsets": 27,
+          "getBatch": 7,
+          "latestOffset": 29,
+          "queryPlanning": 238,
+          "triggerExecution": 990,
+          "walCommit": 18
+        }
+      },
+      {
+        "name": "windows_replay_d7b31897bc",
+        "batchId": 5,
+        "timestamp": "2026-12-16T13:46:49.001Z",
+        "numInputRows": 0,
+        "eventTime": {
+          "watermark": "2026-01-01T12:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "stateStoreSave",
+            "numRowsTotal": 9,
+            "numRowsUpdated": 0,
+            "allUpdatesTimeMs": 1,
+            "numRowsRemoved": 1,
+            "allRemovalsTimeMs": 8,
+            "commitTimeMs": 28,
+            "memoryUsedBytes": 6752,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 20,
+              "loadedMapCacheMissCount": 0,
+              "stateOnCurrentVersionSizeBytes": 5168
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 458,
+          "commitOffsets": 12,
+          "getBatch": 16,
+          "latestOffset": 20,
+          "queryPlanning": 39,
+          "triggerExecution": 562,
+          "walCommit": 11
+        }
+      },
+      {
+        "name": "windows_replay_d7b31897bc",
+        "batchId": 6,
+        "timestamp": "2026-12-16T13:46:52.001Z",
+        "numInputRows": 1,
+        "eventTime": {
+          "avg": "2026-01-01T13:00:00.000Z",
+          "max": "2026-01-01T13:00:00.000Z",
+          "min": "2026-01-01T13:00:00.000Z",
+          "watermark": "2026-01-01T12:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "stateStoreSave",
+            "numRowsTotal": 9,
+            "numRowsUpdated": 6,
+            "allUpdatesTimeMs": 20,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 0,
+            "commitTimeMs": 23,
+            "memoryUsedBytes": 9040,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 24,
+              "loadedMapCacheMissCount": 0,
+              "stateOnCurrentVersionSizeBytes": 5712
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 733,
+          "commitOffsets": 33,
+          "getBatch": 11,
+          "latestOffset": 34,
+          "queryPlanning": 45,
+          "triggerExecution": 880,
+          "walCommit": 19
+        }
+      },
+      {
+        "name": "windows_replay_d7b31897bc",
+        "batchId": 7,
+        "timestamp": "2026-12-16T13:46:55.001Z",
+        "numInputRows": 1,
+        "eventTime": {
+          "avg": "2026-01-01T13:00:00.000Z",
+          "max": "2026-01-01T13:00:00.000Z",
+          "min": "2026-01-01T13:00:00.000Z",
+          "watermark": "2026-01-01T12:00:00.000Z"
+        },
+        "stateOperators": [
+          {
+            "operatorName": "stateStoreSave",
+            "numRowsTotal": 9,
+            "numRowsUpdated": 6,
+            "allUpdatesTimeMs": 19,
+            "numRowsRemoved": 0,
+            "allRemovalsTimeMs": 0,
+            "commitTimeMs": 23,
+            "memoryUsedBytes": 9584,
+            "numRowsDroppedByWatermark": 0,
+            "numShufflePartitions": 2,
+            "numStateStoreInstances": 2,
+            "customMetrics": {
+              "loadedMapCacheHitCount": 28,
+              "loadedMapCacheMissCount": 0,
+              "stateOnCurrentVersionSizeBytes": 5712
+            }
+          }
+        ],
+        "durationMs": {
+          "addBatch": 440,
+          "commitOffsets": 12,
+          "getBatch": 21,
+          "latestOffset": 20,
+          "queryPlanning": 32,
+          "triggerExecution": 539,
+          "walCommit": 11
+        }
+      }
+    ]
+  ]
+}

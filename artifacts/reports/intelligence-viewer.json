@@ -1,0 +1,342 @@
+{
+  "date": "2026-12-16",
+  "role": "aq_viewer",
+  "resolution": [
+    1366,
+    820
+  ],
+  "source": "replay_mac01",
+  "original": {
+    "chart_requests": [
+      {
+        "chart": 5,
+        "status": 200
+      },
+      {
+        "chart": 4,
+        "status": 200
+      },
+      {
+        "chart": 3,
+        "status": 200
+      },
+      {
+        "chart": 1,
+        "status": 200
+      },
+      {
+        "chart": 7,
+        "status": 200
+      },
+      {
+        "chart": 8,
+        "status": 200
+      },
+      {
+        "chart": 2,
+        "status": 200
+      },
+      {
+        "chart": 9,
+        "status": 200
+      },
+      {
+        "chart": 6,
+        "status": 200
+      }
+    ],
+    "holders": 10,
+    "alerts": 0
+  },
+  "dashboard": {
+    "dashboard_id": 2,
+    "charts": {
+      "stations": 10,
+      "sensors": 11,
+      "coverage": 12,
+      "pm25": 13,
+      "pm10": 14,
+      "compare": 15,
+      "hourly": 16,
+      "forecast0": 17,
+      "forecast1": 18,
+      "mae": 19,
+      "rmse": 20,
+      "quality": 21,
+      "gaps": 22,
+      "rate": 23,
+      "duration": 24,
+      "state": 25,
+      "raw": 26
+    },
+    "url": "http://localhost:18088/superset/dashboard/hanoi-environmental-intelligence/"
+  },
+  "checks": {
+    "viewport": [
+      1366,
+      1366
+    ],
+    "charts": {
+      "11": [
+        200,
+        1
+      ],
+      "10": [
+        200,
+        1
+      ],
+      "14": [
+        200,
+        13
+      ],
+      "13": [
+        200,
+        13
+      ],
+      "12": [
+        200,
+        1
+      ],
+      "15": [
+        200,
+        2
+      ],
+      "16": [
+        200,
+        24
+      ],
+      "17": [
+        200,
+        44
+      ],
+      "19": [
+        200,
+        2
+      ],
+      "20": [
+        200,
+        2
+      ],
+      "21": [
+        200,
+        4
+      ],
+      "18": [
+        200,
+        44
+      ],
+      "23": [
+        200,
+        3
+      ],
+      "22": [
+        200,
+        4
+      ],
+      "25": [
+        200,
+        3
+      ],
+      "24": [
+        200,
+        3
+      ],
+      "26": [
+        200,
+        5
+      ]
+    },
+    "canvases": 12,
+    "applied": {
+      "12": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "parameter_name",
+          [
+            "pm25"
+          ]
+        ]
+      ],
+      "15": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "parameter_name",
+          [
+            "pm25"
+          ]
+        ]
+      ],
+      "10": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "parameter_name",
+          [
+            "pm25"
+          ]
+        ]
+      ],
+      "13": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "parameter_name",
+          "pm25"
+        ]
+      ],
+      "11": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "parameter_name",
+          [
+            "pm25"
+          ]
+        ]
+      ],
+      "19": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "model_version",
+          "rf-b5e2c54f69c42f3b"
+        ]
+      ],
+      "14": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "parameter_name",
+          "pm10"
+        ]
+      ],
+      "16": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "parameter_name",
+          [
+            "pm25"
+          ]
+        ]
+      ],
+      "21": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "parameter_name",
+          [
+            "pm25"
+          ]
+        ]
+      ],
+      "22": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "parameter_name",
+          [
+            "pm25"
+          ]
+        ]
+      ],
+      "20": [
+        [
+          "station_name",
+          [
+            "ĐHBK"
+          ]
+        ],
+        [
+          "model_version",
+          "rf-b5e2c54f69c42f3b"
+        ]
+      ]
+    },
+    "time_rows": {
+      "12": [
+        200,
+        1
+      ],
+      "10": [
+        200,
+        1
+      ],
+      "11": [
+        200,
+        1
+      ],
+      "15": [
+        200,
+        1
+      ],
+      "22": [
+        200,
+        1
+      ],
+      "16": [
+        200,
+        24
+      ],
+      "13": [
+        200,
+        3
+      ],
+      "14": [
+        200,
+        3
+      ],
+      "21": [
+        200,
+        1
+      ]
+    }
+  },
+  "filters": [
+    "ĐHBK",
+    "pm25",
+    "2026-01-02 <= t < 2026-01-05 UTC"
+  ]
+}

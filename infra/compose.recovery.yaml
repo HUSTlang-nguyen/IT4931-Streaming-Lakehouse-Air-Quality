@@ -1,0 +1,25 @@
+# Only the recovery harness supplies these variables and a fresh Compose project.
+services:
+  kafka:
+    ports: !reset []
+    restart: "no"
+  minio:
+    ports: !reset []
+    restart: "no"
+  catalog:
+    ports: !reset []
+  processor:
+    restart: "no"
+    command: ["python", "-m", "air_quality.processing.jobs", "ingest", "--namespace", "replay_fault", "--topic", "air-quality.replay.fault", "--checkpoint", "checkpoints/spark/replay_fault", "--continuous"]
+    volumes:
+      - fault_checkpoint:/app/checkpoints
+      - fault_artifacts:/app/artifacts
+    environment:
+      AQ_TRIGGER_SECONDS: "8"
+  spark:
+    volumes:
+      - fault_checkpoint:/app/checkpoints
+      - fault_artifacts:/app/artifacts
+volumes:
+  fault_checkpoint:
+  fault_artifacts:

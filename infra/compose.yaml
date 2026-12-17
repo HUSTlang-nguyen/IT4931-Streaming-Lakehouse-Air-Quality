@@ -2,6 +2,18 @@
 name: air-quality-lakehouse
 
 services:
+  redis:
+    image: redis:7.4.7-alpine
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes: ["redis_data:/data"]
+    mem_limit: 128m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
   kafka:
     image: apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed
     ports: ["127.0.0.1:19092:19092"]
@@ -94,9 +106,11 @@ services:
     image: trinodb/trino:476@sha256:00125e40d063bc4816d165482f6044872b18b56026fb959d3b28ce1f96ffbbee
     ports: ["127.0.0.1:18080:8080"]
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      TRINO_S3_USER: ${TRINO_S3_USER:-}
+      TRINO_S3_PASSWORD: ${TRINO_S3_PASSWORD:-}
     volumes:
+      - ./trino/access-control.properties:/etc/trino/access-control.properties:ro
+      - ./trino/rules.json:/etc/trino/rules.json:ro
       - ./trino/config.properties:/etc/trino/config.properties:ro
       - ./trino/jvm.config:/etc/trino/jvm.config:ro
       - ./trino/catalog:/etc/trino/catalog:ro
@@ -148,6 +162,7 @@ services:
       AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
       AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
       AWS_REGION: us-east-1
+      REDIS_TTL_SECONDS: ${REDIS_TTL_SECONDS:-172800}
       SPARK_LOCAL_IP: 127.0.0.1
       AIR_QUALITY_CODE_REVISION: ${AIR_QUALITY_CODE_REVISION:-unknown}
       AIR_QUALITY_CODE_DIRTY: ${AIR_QUALITY_CODE_DIRTY:-unknown}
@@ -169,6 +184,7 @@ services:
     profiles: [pipeline]
     command: ["python", "-m", "air_quality.processing.jobs", "ingest", "--continuous"]
     depends_on:
+      redis: {condition: service_started}
       kafka: {condition: service_healthy}
       minio: {condition: service_healthy}
       catalog: {condition: service_started}
@@ -217,6 +233,7 @@ services:
       retries: 4
 
 volumes:
+  redis_data:
   kafka_data:
   minio_data:
   catalog_data:

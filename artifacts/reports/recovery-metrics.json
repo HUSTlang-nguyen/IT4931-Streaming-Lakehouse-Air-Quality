@@ -1,0 +1,13 @@
+{
+  "project": "air-quality-recovery-7d640a69d3",
+  "seconds_until_next_commit": {
+    "processor": 25.396730583001045,
+    "kafka": 38.983741749994806,
+    "minio": 24.61772108400328
+  },
+  "bronze": 16,
+  "missing": 0,
+  "duplicate_ids": 0,
+  "silver": 4,
+  "valid_hours": 4
+}

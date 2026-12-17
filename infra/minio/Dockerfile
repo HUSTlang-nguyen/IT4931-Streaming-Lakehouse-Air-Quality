@@ -6,10 +6,13 @@ ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOMAXPROCS=2
 RUN go install github.com/minio/minio@9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a \
     && cp /go/pkg/mod/github.com/minio/minio@*/LICENSE /tmp/minio.LICENSE
 
+RUN go install github.com/minio/mc@cf909e1063a9
+
 FROM python:3.11.13-slim-bookworm@sha256:86adf8dbadc3d6e82ee5dd2c74bec2e1c2467cdad47886280501df722372d2e1
 LABEL org.opencontainers.image.source="https://github.com/minio/minio" \
       org.opencontainers.image.revision="9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
+COPY --from=build /go/bin/mc /usr/local/bin/mc
 COPY --from=build /go/bin/minio /usr/local/bin/minio
 COPY --from=build /tmp/minio.LICENSE /usr/share/licenses/minio/LICENSE
 RUN useradd --uid 10001 --create-home minio \

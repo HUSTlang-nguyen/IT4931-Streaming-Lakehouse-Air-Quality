@@ -88,6 +88,8 @@ def train(spark: SparkSession, namespace: str = "live", model_root: Path = Path(
     Backtest là đánh giá hồi cứu trên snapshot, không chứng minh availability cũ.
     """
     namespace = namespace_name(namespace)
+    if namespace != "live":
+        model_root = model_root / namespace
     table = f"lake.{namespace}.hourly"
     snapshot = spark.sql(f"SELECT snapshot_id FROM {table}.snapshots ORDER BY committed_at DESC LIMIT 1").first()[0]
     config = {"seed": 42, "numTrees": 30, "depth_candidates": [5, 8], "features": FEATURES, "split": [70, 15, 15]}
@@ -162,7 +164,7 @@ def train(spark: SparkSession, namespace: str = "live", model_root: Path = Path(
         report["trained_at"] = datetime.now(timezone.utc).isoformat()
         atomic_json(manifest_path, report)
         atomic_json(model_root / "latest.json", report)
-        atomic_json(Path("artifacts/reports/ml-evaluation.json"), report)
+        atomic_json(Path(f"artifacts/local/{namespace}-ml-evaluation.json"), report)
         return report
     finally:
         samples.unpersist()
@@ -176,7 +178,11 @@ def predict(spark: SparkSession, namespace: str = "live", model_root: Path = Pat
     báo per sensor, vẫn refresh actual cho các forecast đã phát hành trước đó.
     """
     namespace = namespace_name(namespace)
+    if namespace != "live":
+        model_root = model_root / namespace
     manifest = json.loads((model_root / "latest.json").read_text())
+    if manifest["config"]["features"] != FEATURES:
+        raise ValueError("Feature schema changed. Train a compatible model before prediction.")
     if manifest["namespace"] != namespace:
         raise ValueError("Model namespace khác dữ liệu forecast")
     issued = issued_at or datetime.now(timezone.utc)
@@ -205,5 +211,5 @@ def predict(spark: SparkSession, namespace: str = "live", model_root: Path = Pat
             frame.unpersist()
     enrich_actuals(spark, namespace)
     result["provenance"] = evidence_context()
-    atomic_json(Path("artifacts/reports/operational-forecast.json"), result)
+    atomic_json(Path(f"artifacts/local/{namespace}-operational-forecast.json"), result)
     return result
