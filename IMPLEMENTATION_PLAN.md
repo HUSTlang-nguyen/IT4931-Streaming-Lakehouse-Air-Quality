@@ -62,6 +62,12 @@ Trạng thái: các lát cắt pipeline, dashboard, ML và thực nghiệm đã 
 
 Chỉ hoàn thành Goal khi P1–P6 có bằng chứng. Thiếu key/API, semantic khoảng đo chưa rõ hoặc dữ liệu ML không đủ là blocker của tiêu chí liên quan; tiếp tục phần độc lập. Scaffold, fixture pass hoặc budget cạn không đồng nghĩa hoàn thành hệ thống.
 
+## Bảo trì build Windows — 17/12/2026
+
+- [x] Đối chiếu log với lịch sử Git: Java pin cũ đã được sửa trong `4389c21` và merge PR #4 giữ nguyên thay đổi; cập nhật local main tới `a53286b`.
+- [x] Build toàn bộ image runtime trên Linux amd64, chạy pip check và phép tính Spark local; unit 29 pass. [Bằng chứng và giới hạn](artifacts/reports/java-runtime-build-recovery.md).
+- [x] Ghi hướng dẫn checkout cũ trong README, đồng bộ context và STEP-025.
+
 ## Nghiệm thu Kappa trên Mac · 16/12/2026
 
 - [x] Spark ARM64, Redis, stateful windows, checkpoint và replay. Xem artifacts/reports/redis-streaming.md.

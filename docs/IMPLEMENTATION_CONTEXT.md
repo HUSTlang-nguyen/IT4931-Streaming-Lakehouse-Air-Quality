@@ -1,8 +1,10 @@
 # Context triển khai hiện tại
 
-Checkpoint STEP-018, ngày24/10/2026. Phạm vi GOAL_PROMPT.md đã được triển khai và nghiệm thu, không tạo Goal trùng. Repository con IT4931-Streaming-Lakehouse-Air-Quality; không dùng Git root thư mục cha.
+Checkpoint mới nhất STEP-025, ngày 17/12/2026. Local `main` đã fast-forward từ `f39b307` tới `a53286b`, bao gồm PR #4 Kappa/Redis và bản sửa Java trong `4389c21`. Build runtime trên Windows/Linux amd64 thành công với Java 17.0.21.1; Spark local và 29 unit tests pass. README và [báo cáo build](../artifacts/reports/java-runtime-build-recovery.md) ghi cách xử lý checkout cũ. Người dùng yêu cầu push kết quả lên main; kiểm Git/remote để xác nhận đồng bộ. Không có pipeline đang chạy ở lần kiểm tra này.
 
-## Bàn giao Git / Goal
+Các mục nghiệm thu tháng 10 và STEP-019–024 bên dưới là lịch sử, không mô tả trạng thái Docker hiện tại. Phạm vi GOAL_PROMPT.md đã có bằng chứng cũ, không tạo Goal trùng. Repository con IT4931-Streaming-Lakehouse-Air-Quality; không dùng Git root thư mục cha.
+
+## Bàn giao Git / Goal — mốc 24/10/2026
 
 - Nhánh feat/lakehouse-ml-completion từ main78fffbb; code checkpoint e18e0b0. Draft PR#2 OPEN, đã attach: https://github.com/HUSTlang-nguyen/IT4931-Streaming-Lakehouse-Air-Quality/pull/2. PR#1 merged bên ngoài tác vụ, giữ nguyên nhánh/lịch sử cũ. Không merge/forcepush/deletebranch/volume.
 - P0–P6 đã có bằng chứng. Context/log/plan/reports cập nhật để commit/push metadata cuối; đối chiếu git status và remote HEAD nếu khôi phục ngay lúc bàn giao. Sau push đồng bộ mới đóng Goal bằng tool. Trạng thái Goal xem công cụ, không tạo lại cùng công việc đã hoàn tất.
@@ -29,7 +31,7 @@ processing/transforms,tables,jobs: Bronzeevent_id, Silverkey(sensor_id,series_ki
 
 Gold/ML dùng source /hours mean đã kiểm contract; không average raw cadence5min vì reported interval1h vật lý chưa rõ. Missing/invalid null, UTC lưu/VN hiển thị, daily count/24/windowbins; hai trạm không đại diện Hà Nội. Backtest final snapshot không giả historical ingestion availability. RF không thắng baseline nhất quán. Local single-node không HA, benchmark nhỏ có cache/HTTP overhead.
 
-## Trạng thái vận hành / tiếp tục
+## Trạng thái vận hành / tiếp tục — mốc 24/10/2026
 
 8daemons đã resume sau test cuối:7Docker healthchecks pass, catalogHTTP200, init exited0. Collector/processor continuous đã resume sau jobs, Silver duplicate0. Không còn Spark job dài. Docker RAM khoảng7,46GiB: dừng processor trước train/test integration/benchmark riêng, sau đó start --services processor --no-build. Không writer live thứ hai. Khi backfill API nặng trên host, pause Collector container vì SQLite limiter Linux riêng; resume sau đó. Predict theo lần gọi, source stale thì suppress, không đổi issued_at để ép forecast.
 
@@ -49,8 +51,11 @@ Mac ARM64 đã build Spark và MinIO, Redis healthy. Replay tổng hợp replay_
 ### STEP-022
 Khôi phục sau sự cố trên branch Kappa. BI đang chạy, một query dashboard HTTP 400 cần xử lý. Recovery và benchmark có kết quả, không chạy lại.
 
-### STEP-023 · Mốc mới nhất
+### STEP-023 · Mốc 16/12/2026
 Phase C trên feat/kappa-lakehouse-enhancement, base main f39b307. Viewer replay_mac01 đã đạt 9/9 chart data. Demo theo docs/demo.md, xem docs/review-guide.md và artifacts/reports/kappa-final-verification.json. Không khởi động thêm JVM khi BI đang chạy trên máy 8 GiB. Không có API key mới. Chờ review local, không commit hoặc push.
 
 ### STEP-024 · Dashboard demo
 Dashboard mới ở http://localhost:18088/superset/dashboard/hanoi-environmental-intelligence/ dùng replay_mac01. Xem dashboards/intelligence/README.md và artifacts/reports/intelligence-viewer.json. Giữ artifacts/local/intelligence.json để tái provision đúng chart ID. Dashboard gốc giữ riêng. Chờ review local.
+
+### STEP-025 · Mốc 17/12/2026
+PR #4 đã merge vào main `a53286b`; các ghi chú chờ review/không commit của STEP trước được thay bằng yêu cầu hiện tại sửa build và push main. Không có thay đổi Dockerfile bị mất khi merge. Máy local còn checkout `f39b307`, dùng pin Java cũ trong log lỗi. Fast-forward đã nhận bản sửa Java `17.0.21.1+2-1~deb12u1` cùng JAVA_HOME đa kiến trúc. Full image build, pip check và Spark SUM(range(5))=10 thành công trên x86_64; 29 unit pass. Đây là kiểm tra runtime, chưa nghiệm thu lại toàn bộ stack Windows.
