@@ -10,6 +10,7 @@
     {"user": "airquality", "catalog": "iceberg", "schema": "experiment_[a-z0-9_]+", "privileges": ["SELECT"]},
     {"catalog": "iceberg", "schema": "information_schema", "privileges": ["SELECT"]},
     {"catalog": "system", "schema": "jdbc", "privileges": ["SELECT"]},
+    {"user": "airquality|analyst", "catalog": "system", "schema": "metadata", "table": "table_comments", "privileges": ["SELECT"]},
     {"privileges": []}
   ]
 }

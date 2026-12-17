@@ -68,6 +68,11 @@ Chỉ hoàn thành Goal khi P1–P6 có bằng chứng. Thiếu key/API, semanti
 - [x] Build toàn bộ image runtime trên Linux amd64, chạy pip check và phép tính Spark local; unit 29 pass. [Bằng chứng và giới hạn](artifacts/reports/java-runtime-build-recovery.md).
 - [x] Ghi hướng dẫn checkout cũ trong README, đồng bộ context và STEP-025.
 
+## Bảo trì dashboard Windows — 17/12/2026
+
+- [x] Tái hiện HTTP 422 và xác định thiếu quyền SELECT trên metadata table_comments; sửa rule Trino và reload.
+- [x] Provision dashboard, kiểm 6 API dữ liệu bằng viewer, kiểm Bronze và metadata ngoài phạm vi vẫn bị chặn. [Bằng chứng](artifacts/reports/superset-metadata-permission-recovery.md).
+
 ## Nghiệm thu Kappa trên Mac · 16/12/2026
 
 - [x] Spark ARM64, Redis, stateful windows, checkpoint và replay. Xem artifacts/reports/redis-streaming.md.

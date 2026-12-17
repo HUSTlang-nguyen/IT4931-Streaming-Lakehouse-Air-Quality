@@ -40,6 +40,8 @@ Thông báo `pull access denied for air-quality-runtime` có thể xuất hiện
 
 Dashboard: [Superset local](http://localhost:18088/superset/dashboard/air-quality-hanoi/). Tài khoản/password xem `.env` local bằng editor; không dùng credential mẫu chung. Trino: localhost:18080; Kafka external: localhost:19092. Ports chỉ bind loopback.
 
+Nếu `dashboard` báo HTTP 422 không tìm thấy `iceberg.live.daily` nhưng CLI vẫn query được bảng, kiểm tra quyền metadata Trino. Superset cần SELECT trên `system.metadata.table_comments`; sau khi cập nhật rule, chạy `docker compose --env-file .env -f infra/compose.yaml restart trino`, chờ Trino healthy rồi chạy lại `dashboard`. [Nguyên nhân và kiểm chứng](artifacts/reports/superset-metadata-permission-recovery.md).
+
 ```powershell
 # Dừng processor khi chạy Spark job nặng để phù hợp RAM laptop; checkpoint được giữ.
 docker compose --env-file .env -f infra/compose.yaml --profile pipeline stop processor

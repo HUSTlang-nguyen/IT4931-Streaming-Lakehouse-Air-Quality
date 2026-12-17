@@ -1,6 +1,6 @@
 # Context triển khai hiện tại
 
-Checkpoint mới nhất STEP-025, ngày 17/12/2026. Local `main` đã fast-forward từ `f39b307` tới `a53286b`, bao gồm PR #4 Kappa/Redis và bản sửa Java trong `4389c21`. Build runtime trên Windows/Linux amd64 thành công với Java 17.0.21.1; Spark local và 29 unit tests pass. README và [báo cáo build](../artifacts/reports/java-runtime-build-recovery.md) ghi cách xử lý checkout cũ. Người dùng yêu cầu push kết quả lên main; kiểm Git/remote để xác nhận đồng bộ. Không có pipeline đang chạy ở lần kiểm tra này.
+Checkpoint mới nhất STEP-026, ngày 17/12/2026. Nền main `a091e57` đã push kết quả build Java; PR #4 Kappa/Redis đã có trong main. Dashboard Windows HTTP 422 do Trino thiếu SELECT trên system.metadata.table_comments, đã thêm rule hẹp cho airquality/analyst và restart Trino. Dashboard ID 1, 6 chart/4 dataset; API dữ liệu cả 6 chart HTTP 200 bằng viewer, Bronze/system.runtime.queries vẫn bị chặn. [Báo cáo quyền metadata](../artifacts/reports/superset-metadata-permission-recovery.md). Collector đang healthy; processor đã dừng trước lượt sửa, giữ nguyên. Chưa có ML tables ở live; chưa kiểm ảnh browser. Kiểm Git/remote để xác nhận bản sửa đã push.
 
 Các mục nghiệm thu tháng 10 và STEP-019–024 bên dưới là lịch sử, không mô tả trạng thái Docker hiện tại. Phạm vi GOAL_PROMPT.md đã có bằng chứng cũ, không tạo Goal trùng. Repository con IT4931-Streaming-Lakehouse-Air-Quality; không dùng Git root thư mục cha.
 
