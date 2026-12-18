@@ -80,6 +80,12 @@ Chỉ hoàn thành Goal khi P1–P6 có bằng chứng. Thiếu key/API, semanti
 - [x] README quy trình Windows live và replay từ máy mới, viewer/state/kiểm browser theo namespace; 41 unit offline pass. [Giới hạn kiểm chứng](artifacts/reports/intelligence-reproducibility.md).
 - [ ] Người dùng chạy quy trình README và kiểm UI thật; agent không chạy thay theo yêu cầu.
 
+## Rà lỗi UI và ĐHBK — 18/12/2026
+
+- [x] Đối chiếu Gold/freshness/report thu nguồn và đọc tab UI: ĐHBK toàn null trong kỳ đang có; không phải mất đường dữ liệu hợp lệ ở chart.
+- [x] KPI theo dữ liệu hợp lệ, availability notice, title override, marker plugin và kiểm browser tăng cường; 43 unit pass và query read-only thật đạt. [Bằng chứng](artifacts/reports/dashboard-station-audit.md).
+- [ ] Người dùng tạo lại dashboard và kiểm ảnh bản sửa; không chạy lại pipeline thay người dùng.
+
 ## Nghiệm thu Kappa trên Mac · 16/12/2026
 
 - [x] Spark ARM64, Redis, stateful windows, checkpoint và replay. Xem artifacts/reports/redis-streaming.md.

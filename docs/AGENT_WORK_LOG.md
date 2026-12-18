@@ -244,3 +244,10 @@ PR #2 đã merge. Tạo branch local và khung final-report, course-requirements
 - Branch main, commit nền 8907b86 (STEP-027 đã push). Người dùng yêu cầu README đơn giản như hai lệnh đã gửi. Rút README còn 25 dòng: mô tả ngắn, hai lệnh, URL, tài khoản và liên kết tài liệu.
 - Chuyển nguyên hướng dẫn dài sang docs/reproducibility.md, sửa đường dẫn tương đối và các liên kết từ demo/lab/Intelligence. Giữ điều kiện cần môi trường và dữ liệu live để hai lệnh có ý nghĩa; máy mới được dẫn thẳng tới cài đặt/tạo demo.
 - Chỉ đổi tài liệu; không chạy dịch vụ/dashboard, không sửa code hoặc export local. Kiểm links/syntax/secret/diff bằng verify_repository trước commit; không chạy lại unit cho thay đổi văn bản.
+
+## STEP-029 — 18/12/2026 — Điều tra ĐHBK thiếu số đo và sửa UI Intelligence
+
+- Branch main, nền 8ba2c77 (STEP-028 đã push). Người dùng yêu cầu điều tra/sửa/push main, tiếp tục giữ quyền tự chạy lệnh dịch vụ. Các export local trước lượt được giữ nguyên, không stage. Rà code độc lập bằng researcher read-only; root đọc tab Superset và query Trino, không provision hoặc chạy pipeline.
+- Gold live kỳ 10–17/12: Nhân Chính 336/336 ô hợp lệ; ĐHBK 0/336, quality_flags missing. Freshness không có ĐHBK. Bản thu live 16–17/12 trả 0 cho cả hai sensor ĐHBK/resources; metadata cache location ghi mốc cuối 19/11 UTC. Không suy nguồn hiện tại từ cache cũ, không tạo dữ liệu thay thế. Chi tiết trong artifacts/reports/dashboard-station-audit.md.
+- Sửa KPI chỉ đếm trạm/sensor có value; thêm availability/cảnh báo trạm toàn null và tên trạm ở bảng giờ thiếu. Giữ tên chart nội bộ cũ, thêm sliceNameOverride để không lộ hậu tố; bật markerEnabled/markerSize đúng plugin cho điểm đơn lẻ; giữ null/gap. Tăng không gian banner/KPI và font responsive. Công cụ browser kiểm thêm tiêu đề, clipping và availability notice.
+- Kiểm offline 43 unit pass; query trực tiếp công thức KPI trả 1 trạm/2 sensor, availability đúng 0/336 và 336/336. Kiểm DOM banner cũ ở 1736×983 không thấy overflow holder; bản UI mới chưa apply/kiểm ảnh vì người dùng tự chạy dashboard. Không khởi động/restart/ingest/train. Kiểm syntax/links/secret/diff trước commit, rồi push main theo yêu cầu.

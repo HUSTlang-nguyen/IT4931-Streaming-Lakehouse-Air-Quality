@@ -55,9 +55,17 @@ def inspect_namespace(namespace: str, query: SqlReader = query_trino) -> dict[st
     begin, end, total, valid = query(f'SELECT min(period_end), max(period_end), count(*), count(value) FROM {prefix}.hourly')['data'][0]
     if not total or begin is None or end is None:
         raise ValueError(f'Bảng {prefix}.hourly chưa có mốc giờ. Chạy ingest/process rồi tạo lại dashboard.')
-    stations = [row[0] for row in query(f'SELECT DISTINCT station_name FROM {prefix}.hourly WHERE station_name IS NOT NULL ORDER BY station_name')['data']]
+    # Gold giữ cả sensor/giờ không có observation. Đếm riêng hàng có value để
+    # không báo "đủ hai trạm" khi một trạm chỉ có các ô null trong lưới giờ.
+    availability_rows = query(f"""SELECT station_name,count(DISTINCT sensor_id),
+        count(DISTINCT CASE WHEN value IS NOT NULL THEN sensor_id END),count(*),count(value),
+        max(CASE WHEN value IS NOT NULL THEN period_end END)
+        FROM {prefix}.hourly WHERE station_name IS NOT NULL GROUP BY station_name ORDER BY station_name""")['data']
+    availability = [dict(zip(('station_name', 'sensors', 'active_sensors', 'slots', 'valid', 'last_valid'), row))
+                    for row in availability_rows]
+    stations = [row['station_name'] for row in availability]
     summary = dict(namespace=namespace, tables=sorted(tables), begin=begin, end=end, total=total, valid=valid,
-                   stations=stations, first=None, last=None, samples=0, version=None, issued=0,
+                   stations=stations, availability=availability, first=None, last=None, samples=0, version=None, issued=0,
                    input_peak=None, backlog=None, metrics=False,
                    mode_label='LIVE · Quan trắc' if namespace == 'live' else 'REPLAY · Dữ liệu diễn tập',
                    generated_at=datetime.now(timezone.utc).isoformat())
@@ -155,7 +163,7 @@ def build(client: SupersetClient, summary: dict[str, Any]) -> dict[str, Any]:
     layout = {'DASHBOARD_VERSION_KEY': 'v2', 'GRID_ID': grid,
               'ROOT_ID': dict(id='ROOT_ID', type='ROOT', children=['GRID_ID']),
               'HEADER_ID': dict(id='HEADER_ID', type='HEADER', meta={'text': title})}
-    charts, groups = {}, {}
+    charts, groups, display_titles = {}, {}, {}
     def row(*items: tuple[Any, ...]) -> None:
         rid = 'ROW-' + str(len(grid['children']))
         grid['children'].append(rid)
@@ -175,7 +183,7 @@ def build(client: SupersetClient, summary: dict[str, Any]) -> dict[str, Any]:
                     row_limit=10000, annotation_layers=[], color_scheme='supersetColors',
                     show_legend=True, legendOrientation='top', legendType='scroll', rich_tooltip=True,
                     x_axis_sort_asc=True, y_axis_format=',.1f', tooltipTimeFormat='%d/%m %H:%M',
-                    show_markers=False, connect_nulls=False, truncateYAxis=False)
+                    markerEnabled=False, markerSize=4, connect_nulls=False, truncateYAxis=False)
         form.update(opts)
         if key in ('rate','state','duration'):
             form['show_legend'] = False
@@ -188,7 +196,10 @@ def build(client: SupersetClient, summary: dict[str, Any]) -> dict[str, Any]:
             form['x_axis_time_format'] = '%d/%m %Hh'
         if key == 'quality':
             form['x_axis_label_rotation'] = 0
-        unique_name = f'{title} — {namespace} · Intelligence'
+        # Giữ tên định danh của hai KPI cũ để cập nhật đúng chart đã tồn tại.
+        # Tiêu đề ngắn cho người xem được đặt riêng bằng sliceNameOverride.
+        identity_title = {'stations': 'Trạm quan trắc', 'sensors': 'Cảm biến'}.get(key, title)
+        unique_name = f'{identity_title} — {namespace} · Intelligence'
         payload = dict(slice_name=unique_name, viz_type=kind, datasource_id=ds, datasource_type='table',
                        params=json.dumps(form, ensure_ascii=False), dashboards=[did])
         saved = client.find('chart', 'slice_name', unique_name)
@@ -202,21 +213,33 @@ def build(client: SupersetClient, summary: dict[str, Any]) -> dict[str, Any]:
             cid = client.request('POST', '/api/v1/chart/', json=payload)['id']
         charts[key] = cid
         groups[key] = dataset
-        return width, height, dict(chartId=cid, sliceName=title)
-    def kpi(key: str, title: str, expr: str, fmt: str = ',d') -> tuple[Any, ...]:
-        return chart(key, title, 'hourly_local', 'big_number_total', 3, 15, metric=sql_metric(expr,title),
-                     y_axis_format=fmt, header_font_size=0.65, granularity_sqla='period_end')
+        display_titles[cid] = title
+        return width, height, dict(chartId=cid, sliceName=title, sliceNameOverride=title)
+    def kpi(key: str, title: str, expr: str, fmt: str = ',d', subheader: str = '') -> tuple[Any, ...]:
+        return chart(key, title, 'hourly_local', 'big_number_total', 3, 18, metric=sql_metric(expr,title),
+                     y_axis_format=fmt, subheader=subheader, header_font_size=0.65, granularity_sqla='period_end')
     def plot(key: str, title: str, x: str | dict[str, Any], expr: str, label: str, by: list[str], width: int = 6,
              dataset: str = 'hourly_local', line: bool = False, filters: list[dict[str, Any]] | None = None, **opts: Any) -> tuple[Any, ...]:
         return chart(key,title,dataset,'echarts_timeseries_' + ('line' if line else 'bar'),width,37,
                      x_axis=x,metrics=[sql_metric(expr,label)],groupby=by,adhoc_filters=filters or [],
-                     time_grain_sqla='P1D' if key in ('pm25','pm10') else None, x_axis_time_format='%d/%m', **opts)
+                     time_grain_sqla='P1D' if key in ('pm25','pm10') else None, x_axis_time_format='%d/%m',
+                     markerEnabled=line, **opts)
 
-    row(note(f'# Hanoi Air Quality\n\n**Environmental Intelligence Platform**　 /　 Streaming Lakehouse & Predictive Analytics\n\n**{summary["mode_label"]}**　 ·　 {namespace}　 ·　 {begin[:16]} → {end[:16]} UTC', 17))
+    row(note(f'# Hanoi Air Quality\n\n**Environmental Intelligence Platform**　 /　 Streaming Lakehouse & Predictive Analytics\n\n**{summary["mode_label"]}**　 ·　 {namespace}　 ·　 {begin[:16]} → {end[:16]} UTC', 22))
     row(note('## 01　 Network Overview'))
-    row(kpi('stations','Trạm quan trắc','COUNT(DISTINCT location_id)'), kpi('sensors','Cảm biến','COUNT(DISTINCT sensor_id)'),
-        note(f"#### Ô giờ Gold\n\n### {summary['total']:,}\n\nToàn namespace · gồm giờ thiếu",15,3),
+    row(kpi('stations','Trạm có dữ liệu','COUNT(DISTINCT CASE WHEN value IS NOT NULL THEN location_id END)',
+            subheader=f"Trong {len(summary['availability'])} trạm theo dõi"),
+        kpi('sensors','Cảm biến có dữ liệu','COUNT(DISTINCT CASE WHEN value IS NOT NULL THEN sensor_id END)',
+            subheader=f"Trong {sum(item['sensors'] for item in summary['availability'])} cảm biến theo dõi"),
+        note(f"#### Ô giờ Gold\n\n### {summary['total']:,}\n\nToàn namespace · gồm giờ thiếu",18,3),
         kpi('coverage','Độ phủ dữ liệu','CAST(COUNT(value) AS DOUBLE)/NULLIF(COUNT(*),0)', '.1%'))
+    missing_stations = [item for item in summary['availability'] if not item['valid']]
+    if missing_stations:
+        names = ', '.join(item['station_name'] for item in missing_stations)
+        details = ' · '.join(f"{item['station_name']}: 0/{item['slots']:,} ô giờ hợp lệ" for item in missing_stations)
+        row(note(f'### Chưa có số đo hợp lệ: {names}\n\n{details}.\n\n'
+                 f'Toàn kỳ {begin[:16]} → {end[:16]} UTC, tại lần tạo dashboard. '
+                 'Đường trống thể hiện dữ liệu thiếu hoặc chưa đạt kiểm tra chất lượng; không thay bằng 0.', 18))
     row(note('## 02　 Air Quality Analytics'))
     daily = []
     for parameter, label in [('pm25','PM2.5'), ('pm10','PM10')]:
@@ -254,7 +277,7 @@ def build(client: SupersetClient, summary: dict[str, Any]) -> dict[str, Any]:
     row(plot('quality','Độ phủ theo sensor · %',dimension("CAST(sensor_id AS VARCHAR)",'Sensor'),'100.0*COUNT(value)/COUNT(*)','Độ phủ',['station_name'],5,
              show_value=True,granularity_sqla='period_end'),
         chart('gaps','Số giờ và lần đo cuối · UTC','hourly_local','table',7,37,query_mode='aggregate',
-              groupby=['sensor_id','parameter_name'],granularity_sqla='period_end',all_columns=[],
+              groupby=['station_name','sensor_id','parameter_name'],granularity_sqla='period_end',all_columns=[],
               metrics=[sql_metric(e,l) for e,l in [('COUNT(value)','Hợp lệ'),('COUNT(*)','Kỳ vọng'),
               ('COUNT(*)-COUNT(value)','Thiếu'),("MAX(CASE WHEN has_data THEN date_format(period_end,'%d/%m %H:%i') END)",'Đo cuối')]],
               show_cell_bars=False,page_length=5))
@@ -296,7 +319,7 @@ def build(client: SupersetClient, summary: dict[str, Any]) -> dict[str, Any]:
                   refresh_frequency=0,expanded_slices={})
     client.request('PUT',f'/api/v1/dashboard/{did}',json=dict(position_json=json.dumps(layout),
                    json_metadata=json.dumps(metadata),css=(DIR/'style.css').read_text(encoding='utf-8'),published=True))
-    return dict(namespace=namespace, dashboard_id=did, charts=charts, chart_ids=ids,
+    return dict(namespace=namespace, dashboard_id=did, charts=charts, chart_ids=ids, display_titles=display_titles,
                 dataset_ids=datasets, url=f'http://localhost:18088/superset/dashboard/{slug}/',
                 summary=summary)
 

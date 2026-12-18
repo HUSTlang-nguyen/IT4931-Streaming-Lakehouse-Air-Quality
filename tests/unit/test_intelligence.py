@@ -21,10 +21,11 @@ class NamespaceReader:
             rows = [[self.namespace]]
         elif sql.startswith('SHOW TABLES'):
             rows = [[name] for name in (['hourly', 'forecast_actual', 'model_metrics', 'ops_metrics'] if self.full else ['hourly'])]
-        elif 'count(value)' in sql:
+        elif sql.startswith('SELECT min(period_end)'):
             rows = [[None, None, 0, 0]] if self.empty else [['2026-12-01 00:00:00', '2026-12-04 23:00:00', 384, 380]]
-        elif sql.startswith('SELECT DISTINCT station_name'):
-            rows = [['ĐHBK'], ['Công viên Nhân Chính']]
+        elif sql.startswith('SELECT station_name,count(DISTINCT sensor_id)'):
+            rows = [['ĐHBK', 2, 2, 192, 188, '2026-12-04 23:00:00'],
+                    ['Công viên Nhân Chính', 2, 2, 192, 192, '2026-12-04 23:00:00']]
         elif sql.startswith('SELECT model_version'):
             rows = [["rf-new-model"]]
         elif sql.startswith('SELECT min(target_time)'):
@@ -167,6 +168,46 @@ def test_metadata_failure_is_not_treated_as_missing_optional_data():
 
     with pytest.raises(RuntimeError, match='Access Denied'):
         intelligence.inspect_namespace('live', denied)
+
+
+def test_null_station_is_reported_and_never_counted_as_having_measurements(client):
+    reader = NamespaceReader('live')
+
+    def query(sql):
+        if sql.startswith('SELECT station_name,count(DISTINCT sensor_id)'):
+            return {'data': [['ĐHBK', 2, 0, 192, 0, None],
+                             ['Công viên Nhân Chính', 2, 2, 192, 192, '2026-12-04 23:00:00']]}
+        if sql.startswith('SELECT min(period_end)'):
+            return {'data': [['2026-12-01 00:00:00', '2026-12-04 23:00:00', 384, 192]]}
+        return reader(sql)
+
+    summary = intelligence.inspect_namespace('live', query)
+    assert summary['availability'][0]['valid'] == 0
+    assert summary['availability'][0]['last_valid'] is None
+    result = intelligence.build(client, summary)
+    layout = json.dumps(json.loads(client.objects['dashboard'][result['dashboard_id']]['position_json']), ensure_ascii=False)
+    assert 'Chưa có số đo hợp lệ: ĐHBK' in layout and '0/192' in layout
+    stations = client.objects['chart'][result['charts']['stations']]
+    form = json.loads(stations['params'])
+    assert 'CASE WHEN value IS NOT NULL' in form['metric']['sqlExpression']
+    assert form['subheader'] == 'Trong 2 trạm theo dõi'
+    # Registry/grid giữ nguyên hai trạm; không điền 0 hoặc tạo điểm đo giả.
+    assert summary['stations'] == ['ĐHBK', 'Công viên Nhân Chính']
+
+
+def test_display_titles_override_internal_names_and_single_points_are_visible(client):
+    summary = intelligence.inspect_namespace('live', NamespaceReader('live'))
+    result = intelligence.build(client, summary)
+    layout = json.loads(client.objects['dashboard'][result['dashboard_id']]['position_json'])
+    for identifier, title in result['display_titles'].items():
+        assert layout[f'CHART-{identifier}']['meta']['sliceNameOverride'] == title
+        assert ' · Intelligence' not in title
+    for key in ('pm25', 'pm10', 'hourly'):
+        form = json.loads(client.objects['chart'][result['charts'][key]]['params'])
+        assert form['markerEnabled'] is True and form['markerSize'] == 4
+        assert form['connect_nulls'] is False
+    internal = client.objects['chart'][result['charts']['stations']]['slice_name']
+    assert internal == 'Trạm quan trắc — live · Intelligence'
 
 
 def test_cli_default_intelligence_and_explicit_basic(monkeypatch, capsys):

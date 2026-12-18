@@ -76,11 +76,27 @@ def run() -> None:
         page.screenshot(path=str(screenshot), full_page=True)
         width = page.locator("body").evaluate("e=>[e.scrollWidth,innerWidth]")
         alerts = page.locator(".alert-danger,.ant-alert-error,.alert-error").count()
+        missing_titles = [title for title in spec.get('display_titles', {}).values()
+                          if not page.get_by_role('link', name=title, exact=True).count()]
+        banner = page.locator('h1').filter(has_text='Hanoi Air Quality').first.evaluate('''h => {
+            const holder = h.closest('.dashboard-component-chart-holder');
+            const box = holder.getBoundingClientRect();
+            return {height: box.height, clipped: [h, ...holder.querySelectorAll('p')].some(e => {
+                const r = e.getBoundingClientRect();
+                return r.top < box.top - 1 || r.bottom > box.bottom + 1;
+            })};
+        }''')
+        availability = spec.get('summary', {}).get('availability', [])
+        missing_station_names = [item['station_name'] for item in availability if not item['valid']]
+        availability_notice = (not missing_station_names or page.get_by_text(
+            'Chưa có số đo hợp lệ: ' + ', '.join(missing_station_names), exact=True).count() > 0)
         evidence = {"namespace": namespace, "charts": results, "viewport": width,
-                    "alerts": alerts, "screenshot": str(screenshot.relative_to(ROOT))}
+                    "alerts": alerts, "missing_titles": missing_titles, "banner": banner,
+                    "station_availability": availability, "availability_notice": availability_notice,
+                    "screenshot": str(screenshot.relative_to(ROOT))}
         browser.close()
     # Bảng không có hàng có thể hợp lệ; không ép n/model của lần nghiệm thu Mac.
-    if set(results) != expected or alerts or width[0] > width[1] or any(
+    if set(results) != expected or alerts or width[0] > width[1] or missing_titles or banner['clipped'] or not availability_notice or any(
             item["status"] != 200 or item["error"] for item in results.values()):
         raise RuntimeError(f"Kiểm render chưa đạt: {evidence}")
     target = ROOT / "artifacts/local/intelligence" / f"{namespace}-browser-check.json"

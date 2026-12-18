@@ -18,6 +18,7 @@ Replay: thay live bằng namespace đã tạo, ví dụ `replay_demo_<run>`; dù
 
 - Bắt buộc có schema và bảng hourly với hàng/mốc giờ. Chưa có thì CLI báo bước cần chạy trước khi ghi object Superset.
 - Thời gian, số ô giờ, độ phủ và trạm lấy từ bảng hourly của namespace. Số ô giờ Gold bao gồm giờ thiếu; không gọi số đó là số event Bronze.
+- KPI trạm/sensor chỉ đếm đối tượng có số đo hợp lệ. Registry có thể vẫn đủ 2 trạm/4 sensor trong khi một trạm toàn null; trường hợp đó có cảnh báo và tên trạm trong bảng giờ thiếu. Mất dữ liệu nguồn không được thay bằng 0 hoặc dữ liệu sinh. [Ví dụ điều tra ĐHBK](../../artifacts/reports/dashboard-station-audit.md).
 - Có forecast_actual/backtest thì chọn model và issued_at mới nhất, lấy cùng cohort cho bounds/chart. Có model_metrics tương ứng thì thêm MAE/RMSE. Có operational thì thêm bảng dự báo đã phát hành. Thiếu ML thì ghi rõ trạng thái và vẫn có quan trắc.
 - Có ops_metrics thì thêm telemetry. Giá trị backlog không có nghĩa với nguồn không phải Kafka vẫn giữ null/N/A.
 - Namespace live ghi LIVE; namespace replay ghi REPLAY. Replay có thể từ archive công khai hoặc dữ liệu sinh, cần nêu nguồn khi bảo vệ.
