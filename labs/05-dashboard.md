@@ -4,7 +4,7 @@
 
 Có stack và Gold từ Lab03/04. Không cần viết frontend riêng; cấu hình dashboard được provision bằng Python API và export native YAML.
 
-Lab này giữ cấu hình dashboard cơ bản để học export/import. Giao diện Environmental Intelligence hiện là mặc định của `dashboard`; quy trình live/replay máy mới và state theo namespace nằm trong [README](../README.md).
+Lab này giữ cấu hình dashboard cơ bản để học export/import. Giao diện Environmental Intelligence hiện là mặc định của `dashboard`; quy trình live/replay máy mới và state theo namespace nằm trong [hướng dẫn tái lập](../docs/reproducibility.md).
 
 ```powershell
 .venv/Scripts/python.exe -m air_quality.cli dashboard --style basic --namespace live

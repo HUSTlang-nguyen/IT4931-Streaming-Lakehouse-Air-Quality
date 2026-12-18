@@ -27,7 +27,7 @@ Không cần tải model binary để chỉ xem forecast đã lưu trong Iceberg
 
 ## Máy mới và kiểm tra
 
-Làm theo [README, quy trình B](../../README.md#b-máy-mới-tái-lập-demo-đầy-đủ-không-cần-openaq-key): khởi tạo → sinh replay riêng → process → train tùy chọn → mở BI → tạo dashboard. Không có dữ liệu/volumes trong Git và không tự có dashboard khi chỉ pull code.
+Làm theo [hướng dẫn tái lập, quy trình B](../../docs/reproducibility.md#b-máy-mới-tái-lập-demo-đầy-đủ-không-cần-openaq-key): khởi tạo → sinh replay riêng → process → train tùy chọn → mở BI → tạo dashboard. Không có dữ liệu/volumes trong Git và không tự có dashboard khi chỉ pull code.
 
 Sau khi tạo dashboard, state nằm ở `artifacts/local/intelligence/<namespace>.json`. Đây là đầu ra để công cụ viewer/check đọc, không phải dependency tạo dashboard. Có thể tạo lại khi mất file.
 

@@ -238,3 +238,9 @@ PR #2 đã merge. Tạo branch local và khung final-report, course-requirements
 - Chuyển logic Intelligence sang src, wrapper gọi CLI. Lệnh dashboard mặc định Intelligence, --style basic giữ UI cũ; --namespace dùng live hoặc replay riêng. Mỗi namespace có slug/dataset/chart riêng và upsert bằng tên; không dùng ID cache hoặc snapshot Mac. Thiếu hourly/rỗng báo bước cần làm; thiếu ML/telemetry ghi rõ trạng thái; operational được tách khỏi backtest. Không nhập số benchmark/recovery từ report cũ làm số liệu máy mới.
 - README Windows có đường live hiện hữu, đường keyless tạo replay/process/train/BI/viewer, mở lại không tạo dữ liệu mới, bảo toàn .env/volumes. Hướng dẫn Intelligence/demo macOS và công cụ viewer/browser được cập nhật theo state namespace, không ép 17 chart hoặc mốc ngày cũ.
 - Kiểm offline: 41 unit passed (0,44s), gồm 12 case mới dùng metadata fixture/API giả lập; bốn lệnh --help chạy được trên Windows, chưa chạy Docker/Superset/ingest/train/browser theo yêu cầu. verify_repository đã pass syntax/TOML/links/secret/diff; source fingerprint 50e8c1b5474fc9b8f167eacedb7f265f81315715379f2af8866f92172d95d004. Xem artifacts/reports/intelligence-reproducibility.md về giới hạn. Kiểm lại repo sau ghi log trước commit/push.
+
+## STEP-028 — 18/12/2026 — README tập trung hai lệnh mở dashboard
+
+- Branch main, commit nền 8907b86 (STEP-027 đã push). Người dùng yêu cầu README đơn giản như hai lệnh đã gửi. Rút README còn 25 dòng: mô tả ngắn, hai lệnh, URL, tài khoản và liên kết tài liệu.
+- Chuyển nguyên hướng dẫn dài sang docs/reproducibility.md, sửa đường dẫn tương đối và các liên kết từ demo/lab/Intelligence. Giữ điều kiện cần môi trường và dữ liệu live để hai lệnh có ý nghĩa; máy mới được dẫn thẳng tới cài đặt/tạo demo.
+- Chỉ đổi tài liệu; không chạy dịch vụ/dashboard, không sửa code hoặc export local. Kiểm links/syntax/secret/diff bằng verify_repository trước commit; không chạy lại unit cho thay đổi văn bản.

@@ -62,7 +62,7 @@ python scripts/verify_dashboard.py --state "artifacts/local/intelligence/$ns.jso
 AQ_REHEARSAL="$ns" python scripts/verify_access.py
 ```
 
-Mở URL Environmental Intelligence được CLI in, có namespace trong slug. Xem PM2.5, PM10, độ phủ, backtest và telemetry nếu có bảng tương ứng. Tài khoản aq_viewer dùng AQ_VIEWER_PASSWORD trong .env. Dữ liệu cũ không có forecast operational mới. Không mô tả việc đổi profile trên laptop là demo mọi daemon đồng thời. Lệnh `dashboard --style basic` giữ giao diện cũ. Quy trình máy mới đầy đủ ở [README](../README.md).
+Mở URL Environmental Intelligence được CLI in, có namespace trong slug. Xem PM2.5, PM10, độ phủ, backtest và telemetry nếu có bảng tương ứng. Tài khoản aq_viewer dùng AQ_VIEWER_PASSWORD trong .env. Dữ liệu cũ không có forecast operational mới. Không mô tả việc đổi profile trên laptop là demo mọi daemon đồng thời. Lệnh `dashboard --style basic` giữ giao diện cũ. Quy trình máy mới đầy đủ ở [hướng dẫn tái lập](reproducibility.md).
 
 ### 5. Kiểm thử độc lập
 

@@ -1,5 +1,7 @@
 # Context triển khai hiện tại
 
+Mốc tài liệu mới nhất STEP-028, ngày 18/12/2026, nền main `8907b86`: README rút còn hai lệnh chạy dashboard, URL/đăng nhập và các liên kết ngắn. Toàn bộ cài đặt/replay/kiểm thử/xử lý lỗi chuyển sang [hướng dẫn tái lập](reproducibility.md). Chỉ sửa tài liệu; giữ nguyên code và export local. Trạng thái triển khai/kiểm chứng code là STEP-027 bên dưới.
+
 Checkpoint mới nhất STEP-027, ngày 18/12/2026. Nền main `6702df1` đã có sửa Java và quyền metadata Superset. Đã code Intelligence mặc định cho CLI dashboard, chọn --namespace live/replay, --style basic giữ dashboard cũ. Không phụ thuộc snapshot/model/ID Mac; nhận diện thiếu ML/telemetry, tách backtest/operational và upsert riêng namespace. README có quy trình máy mới và đường live. Đã kiểm 41 unit với API giả lập và CLI help; chưa chạy UI/runtime bản mới vì người dùng yêu cầu tự chạy lệnh. [Phạm vi kiểm chứng](../artifacts/reports/intelligence-reproducibility.md). Giữ nguyên export local người dùng, kiểm Git/remote để xác nhận phần code/docs đã push. Trạng thái Docker ngày 17/12 bên dưới là lịch sử, không dùng làm current status.
 
 Các mục nghiệm thu tháng 10 và STEP-019–024 bên dưới là lịch sử, không mô tả trạng thái Docker hiện tại. Phạm vi GOAL_PROMPT.md đã có bằng chứng cũ, không tạo Goal trùng. Repository con IT4931-Streaming-Lakehouse-Air-Quality; không dùng Git root thư mục cha.
