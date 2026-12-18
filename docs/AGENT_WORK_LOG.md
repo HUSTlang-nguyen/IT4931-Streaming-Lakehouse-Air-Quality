@@ -268,3 +268,38 @@ PR #2 đã merge. Tạo branch local và khung final-report, course-requirements
 - Theo yêu cầu mới, README không chỉ dẫn máy mới sang tài liệu khác: có cài venv/package/env, điền API key, bật ingest/build Spark, backfill giờ, process và mở dashboard theo từng bước. Demo không key vẫn có đường riêng tới quy trình replay; train là tùy chọn, không coi metric backtest là operational.
 - Máy đã cài/có live dùng phần cập nhật code và hai lệnh mở dashboard; tách điều kiện dừng writer để dành RAM. Giải thích máy chỉ có môi trường nhưng chưa có dữ liệu, namespace replay, trường hợp trạm mới chưa ingest và cách bật pipeline để cập nhật dữ liệu tiếp theo. Giữ credentials/volumes/checkpoint của máy cũ.
 - Chỉ sửa tài liệu và bộ nhớ bền vững. Đối chiếu cú pháp lệnh với cli.py/operations.py/Compose, kiểm links/secret/diff bằng verify_repository; không chạy install/backfill/process/train/start/dashboard hay lặp lại unit cho thay đổi văn bản. Commit/push phần docs theo phạm vi đã giao; xác nhận remote trước bàn giao.
+
+## STEP-032 — 18/12/2026 — Đồng bộ main và giữ kết quả chạy Windows cục bộ
+
+- Branch `main` fast-forward từ `6702df1` đến `f8e9956`, nhận 5 commit từ `origin/main`. Giữ `projects/` untracked và ghi lại bằng chứng chạy Windows trước pull tại đây vì upstream đã dùng số STEP-027. Không khởi động lại hoặc cập nhật container trong lượt Git.
+- Trên `f8e9956`, `python -m pytest tests/unit -q` đạt 45 unit và `git diff --check` đạt. `HEAD...origin/main` có chênh lệch 0/0 commit.
+- Lần khởi động đã kiểm trên `6702df1`, trước pull: mở Docker Desktop Linux, tạo `.venv` Python 3.12.13, build MinIO, Spark runtime và Superset. CLI `start` hoàn tất với 9 dịch vụ chạy, 8 healthcheck đạt, catalog HTTP 200, `catalog-init` exit 0. Stack vẫn chạy khi bàn giao lần khởi động đó.
+- `air_quality.cli test` đạt 29 unit trên `6702df1` sau khi tạo `artifacts/local`. `pytest tests/integration/test_openaq_live.py --run-live` đạt 2/4; hai sensor Bách Khoa trả danh sách giờ rỗng ngày 17/12 UTC. Kỳ thu `2026-12-11T07:18:32Z` đến `2026-12-18T07:18:32Z` ACK 4.296 sự kiện Nhân Chính và 0 sự kiện Bách Khoa. Spark batch 0 đọc 4.912 sự kiện gồm kỳ thu đầu và 616 sự kiện overlap, 0 dead letter và 0 rejected. Redis có 346 khóa. Trino đọc Gold với 672 hàng lưới giờ, 336 giá trị hợp lệ tại Nhân Chính và 0 tại Bách Khoa.
+- Dashboard live của lần khởi động có export trong `artifacts/local/windows-start/`. `scripts/verify_dashboard.py` xác nhận quyền viewer và `scripts/check_browser.py` kiểm Chrome bằng `aq_viewer`, 6/6 API dữ liệu HTTP 200 và 0 cảnh báo trên dashboard. Ảnh tại `output/playwright/kappa-verified.png`. Lần chạy dùng thu live theo lịch có sẵn, chưa backfill 180 ngày hoặc train/forecast.
+
+## STEP-033 — 18/12/2026 — Chạy lại Windows theo registry Lưu Quang Vũ và Nhân Chính
+
+- Branch `main`, nền `f8e9956`. Dừng Collector/processor rồi chạy `air_quality.cli start --no-build` để nạp mã mới. Compose giữ volumes/checkpoint và dùng image hiện có. Sau chạy 9 dịch vụ đang hoạt động, 8 healthcheck đạt, catalog HTTP 200, init exit 0.
+- Chu kỳ live `09:04:54 UTC` gửi 686 sự kiện Kafka, gồm 72 sự kiện Lưu Quang Vũ và 614 sự kiện Nhân Chính. Processor batch 20 trên `f8e9956` xử lý đủ 686, không dead letter/rejected, query lịch sử và serving hoạt động. Trino Gold có 18 giá trị giờ hợp lệ mỗi sensor Lưu Quang Vũ, 170 mỗi sensor Nhân Chính. Mốc giờ hợp lệ cuối lần lượt 08:00 và 09:00 UTC.
+- Cập nhật dashboard ID1 bằng `dashboard.provision` với export tại `artifacts/local/restart-f8e9956/dashboard`. Kiểm viewer với `scripts/verify_dashboard.py` và `scripts/check_browser.py`, 6/6 API dữ liệu HTTP 200, 0 cảnh báo. Ảnh `output/playwright/kappa-verified.png` cập nhật bằng lần chạy này. Giữ pipeline và BI đang chạy. Chưa backfill 180 ngày hoặc train/forecast.
+
+## STEP-034 — 18/12/2026 — Cập nhật báo cáo LaTeX và slide bảo vệ
+
+- Worktree tài liệu ở detached HEAD `f8e9956`, trùng `origin/main` khi kiểm bằng `git ls-remote`. Đối chiếu thay đổi từ bản báo cáo `f39b307` với registry, lịch sử Git và artifacts. Giữ các ghi chú local trước đó, `projects/`, export dashboard và toàn bộ bản gốc trong Downloads.
+- Kiểm tra chỉ đọc Trino khớp STEP-033: lưới `2026-12-11 08:00` đến `2026-12-18 09:00` UTC, 18/170 giờ hợp lệ mỗi sensor Lưu Quang Vũ và 170/170 mỗi sensor Nhân Chính. Bằng chứng batch 20 thuộc Windows live; lưu riêng với backtest tháng 10 và replay/benchmark Mac. Không chạy backfill, Spark hoặc train trong lượt tài liệu.
+- Bộ bàn giao `IT4931-Bao-ve` có source LaTeX, ZIP Overleaf, PDF 10 trang, PowerPoint 4:3 có 17 slide/17 lời dẫn/7 bảng chỉnh sửa được, PDF slide và bảng thay đổi. Dùng bìa của source LaTeX đính kèm và master HUST có sẵn trong PPTX vì không thấy template rời ở đường dẫn được nêu. Build lại từ ZIP đã giải nén bằng Tectonic, xuất PDF slide bằng PowerPoint, kiểm văn bản tiếng Việt, liên kết và ảnh render. Bản chỉnh sửa trên Spaces có cùng nội dung. Chưa build trực tiếp trong Overleaf.
+
+## STEP-035 — 18/12/2026 — Mở rộng slide kiến trúc và lời dẫn bảo vệ
+
+- Worktree detached tại `f8e9956`. Tạo bản `IT4931-Slide-bao-ve-mo-rong` riêng trong `IT4931-Bao-ve` và cập nhật bản Spaces. Giữ HUST 4:3, mục lục năm phần và bộ báo cáo của STEP-034. Thêm một slide PM2.5/PM10 và năm slide đi sâu vào Collector/Kafka, micro-batch/checkpoint, MinIO/Parquet/Iceberg, SQL/BI và Kappa/Docker Compose. Định nghĩa PM và mốc kích thước tham chiếu lấy từ US EPA, còn thiết kế dự án đối chiếu với code và Compose.
+- Mở lại PPTX trong PowerPoint, xuất PDF và kiểm ảnh 23 trang. Đối chiếu đủ 23 lời dẫn với bản thảo, 7 bảng native, tỷ lệ, tiếng Việt và liên kết dashboard/nguồn PM. Kiểm tính toàn vẹn gói PPTX không có lỗi. Lượt này chỉ sửa tài liệu trình chiếu, chưa chạy pipeline hoặc tạo số liệu mới.
+
+## STEP-036 — 18/12/2026 — Chú thích mã nguồn kiến trúc bằng tiếng Anh
+
+- Worktree detached tại `f8e9956`. Bổ sung comment về ACK/checkpoint, Kafka offsets, retry Bronze/Silver, ô giờ Gold, watermark/Redis, catalog và BI, cùng điều kiện dùng dữ liệu khi dự báo. Chạy lại `scripts/export_presentation_snippets.py` để đồng bộ đoạn trích, dòng và SHA256.
+- Kiểm `python -m pytest tests/unit -q` đạt 45 test. AST của các module Python và phần cấu hình sau khi bỏ comment trùng bản nền. `git diff --check` đạt.
+
+## STEP-037 — 18/12/2026 — Đưa tài liệu bảo vệ lên GitHub
+
+- Nhánh `feat/architecture-comments-report` từ `f8e9956`. Đưa báo cáo PDF 10 trang và PDF thuyết trình mở rộng 23 slide vào `docs/bao-ve/`, liên kết từ README. Gộp comment kiến trúc và hướng dẫn đã cập nhật trong commit được yêu cầu. Giữ bản thảo `projects/` ngoài commit vì worktree `main` đang chuẩn bị thay đổi riêng.
+- Chạy 45 unit test và mở thông tin hai PDF để kiểm số trang/kích thước. Dùng bộ kiểm tra repo trên các file tracked/staged do bản thảo `projects/` untracked có liên kết tương đối cũ.

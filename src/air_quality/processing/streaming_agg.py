@@ -13,6 +13,8 @@ DIMENSIONS = ['location_id', 'sensor_id', 'parameter_name', 'series_kind', 'unit
 
 def deduplicate(frame: DataFrame) -> DataFrame:
     """Reject malformed timestamps before updating the global watermark."""
+    # Validate the event time before advancing the watermark. A future timestamp
+    # could otherwise push valid readings out of the serving window.
     return (frame.filter("series_kind = 'hours' AND ingested_at IS NOT NULL AND event_id IS NOT NULL "
                          "AND period_end <= current_timestamp() AND NOT arrays_overlap(quality_flags, "
                          "array('invalid_period','metadata_mismatch','unexpected_unit'))")
@@ -23,6 +25,8 @@ def windows(frame: DataFrame) -> DataFrame:
     """Keep only six latest revisions, including tombstones for invalid observations."""
     # UTC hour modulo six is unique within a six-hour half-open window.
     slot = F.hour('period_end') % 6
+    # A newer invalid revision still replaces the previous valid reading. Keep its
+    # null until after choosing the latest revision in each hourly slot.
     revision = F.struct('ingested_at', 'event_id',
                         F.when(F.size('quality_flags') == 0, F.col('value')).alias('reading'))
     grouped = (frame.withWatermark('period_end', '3 hours')
@@ -56,6 +60,8 @@ def start_serving(stream: DataFrame, namespace: str, root: Path, continuous: boo
              .option('checkpointLocation', str(root / 'dedup')).trigger(**trigger).start(str(stage)))
     if not continuous:
         first.awaitTermination()
+    # The committed Parquet stage lets the window query track its own input and
+    # state while Q1 handles deduplication. Each query has its own checkpoint.
     source = stream.sparkSession.readStream.schema(events.schema).parquet(str(stage))
     second = (windows(source).writeStream.outputMode('update').queryName('windows_' + namespace)
               .option('checkpointLocation', str(root / 'windows')).trigger(**trigger)

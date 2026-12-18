@@ -102,4 +102,5 @@ Collector cần API key trong `.env`. Khi muốn xem dashboard trên máy ít RA
 - [Chuyển từ ĐHBK sang Lưu Quang Vũ](docs/station-migration.md)
 - [Kiến trúc hệ thống](docs/architecture.md)
 - [Báo cáo bài tập lớn](docs/final-report.md)
+- [Báo cáo bảo vệ PDF](docs/bao-ve/IT4931-Bao-cao.pdf) và [slide thuyết trình PDF](docs/bao-ve/IT4931-Slide-bao-ve-mo-rong.pdf)
 - [Các bài lab](labs/README.md)

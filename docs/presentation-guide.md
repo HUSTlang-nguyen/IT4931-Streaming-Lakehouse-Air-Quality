@@ -4,7 +4,7 @@ Sinh bằng `scripts/export_presentation_snippets.py`; chạy lại sau thay đ�
 
 ## 1. Crawl và lưu trang trước ACK
 
-Source: [collect_window](../src/air_quality/collector/service.py#L87), bắt đầu dòng87. SHA256 `03629d016a887e3020bf665eaf0ede1735541ced401f5a473eaa21592861d444`.
+Source: [collect_window](../src/air_quality/collector/service.py#L89), bắt đầu dòng89. SHA256 `172457be7f411f8b1b21ba233c6055ec7f6629257cac8ef77f4615dd67f81b51`.
 
 Input: sensor/khoảng UTC/trang; output: raw archive và envelope có provenance.
 
@@ -12,6 +12,8 @@ Input: sensor/khoảng UTC/trang; output: raw archive và envelope có provenanc
             while not done:
                 archive = self.settings.data_dir / "raw" / job_id / f"page-{page:06d}.json"
                 if archive.exists():
+                    # Reuse the archived envelope on retry so event IDs and the
+                    # original ingestion timestamp survive a collector restart.
                     envelope = json.loads(archive.read_text(encoding="utf-8"))
                 else:
                     response = self.client.get(f"sensors/{sensor.sensor_id}/{resource}", {
@@ -29,15 +31,13 @@ Input: sensor/khoảng UTC/trang; output: raw archive và envelope có provenanc
                 if events and page_hash == previous_hash:
                     raise RuntimeError(f"OpenAQ lặp trang {page}; không tăng checkpoint để tránh vòng lặp")
                 previous_hash = page_hash
-                acknowledged = self.publisher.publish(events) if events else 0
-                if acknowledged != len(events):
 ```
 
 Lời dẫn: Một khoảng thời gian có thể có nhiều trang API. Code giữ từng trang thành archive bất biến trước khi gửi Kafka. Khi process chết, lần tiếp đọc lại chính archive để giữ event ID và thời điểm thu. Chỉ ACK đủ trang mới tăng checkpoint; downstream MERGE xử lý trường hợp broker đã nhận nhưng checkpoint chưa ghi. Đây là cơ chế tránh mất trang, không phải giả định mạng luôn thành công. Test crash-before-ACK và source reconciliation cung cấp bằng chứng.
 
 ## 2. Chuẩn hóa measurement
 
-Source: [normalize](../src/air_quality/processing/transforms.py#L54), bắt đầu dòng54. SHA256 `2a1d33cec6d8aba1d8ecfe2e80eb4e9564a820ab62b372d51811291270fb9bd1`.
+Source: [normalize](../src/air_quality/processing/transforms.py#L54), bắt đầu dòng54. SHA256 `0c1ce467faa982482510aa842b23ef35a83c3755d87493d8c71d38036e2c302a`.
 
 Input: envelope raw JSON; output: period UTC/value/unit/provider và flags trong Silver.
 
@@ -53,22 +53,22 @@ Input: envelope raw JSON; output: period UTC/value/unit/provider và flags trong
           .withColumn("latitude", F.get_json_object("location_metadata", "$.coordinates.latitude").cast("double"))
           .withColumn("longitude", F.get_json_object("location_metadata", "$.coordinates.longitude").cast("double")))
     known = F.lit(False)
-    for sensor in SENSORS:
+    for sensor in KNOWN_SENSORS:
         known = known | ((F.col("sensor_id") == sensor.sensor_id) & (F.col("location_id") == sensor.location_id)
                          & (F.col("parameter_name") == sensor.parameter))
+    if virtual_sensors:
+        known = ((F.col("ingest_mode") == "benchmark") & (F.col("parameter_name") == "pm25")
+                 & F.col("sensor_id").between(8000000, 8000000 + virtual_sensors - 1)
+                 & (F.col("location_id") == F.col("sensor_id") + 1000000))
     invalid_value = F.col("value").isNull() | F.isnan("value") | (F.abs(F.col("value")) == float("inf")) | (F.col("value") < 0)
     invalid_period = (F.col("period_start").isNull() | F.col("period_end").isNull()
-                      | (F.col("period_end") <= F.col("period_start")))
-    invalid_hour = (F.col("series_kind") == "hours") & (
-        ((F.col("period_end").cast("long") - F.col("period_start").cast("long")) != 3600)
-        | (F.minute("period_end") != 0) | (F.second("period_end") != 0))
 ```
 
 Lời dẫn: Một dòng chỉ đo một chỉ số của một sensor. Code parse hai đầu khoảng đo, giữ interval nguồn và metadata liên kết ID. Chỉ chuẩn hóa hai ký tự micro giống nghĩa, không tự đổi mg sang microgram. Các điều kiện phía dưới gắn flags cho giá trị âm, sai unit, sai khoảng hoặc metadata. Bản invalid còn raw để truy vết, Gold giữ null thay vì zero; đây là cách tránh đồ thị nhìn đẹp nhưng sai dữ liệu.
 
 ## 3. MERGE chống trùng và correction
 
-Source: [merge_silver](../src/air_quality/processing/tables.py#L57), bắt đầu dòng57. SHA256 `d1eb4fbfe893bbafb6a30c4cc63c7416d05c0d4d30012e5d50361099a2e48ead`.
+Source: [merge_silver](../src/air_quality/processing/tables.py#L59), bắt đầu dòng59. SHA256 `a8555f29b3315420a78f6a83116f7d9c71da8f62f5ceb6682a4589b3ed665c0d`.
 
 Input: normalized rows; output: một hàng mỗi sensor/series/khoảng đo.
 
@@ -80,6 +80,8 @@ def merge_silver(frame: DataFrame, namespace: str) -> None:
     ensure_table(source, table, "month")
     source.createOrReplaceTempView("incoming_silver")
     condition = " AND ".join(f"t.{key}=s.{key}" for key in SILVER_KEYS)
+    # A correction shares the original sensor, series kind, and measurement period.
+    # Prefer the newest ingestion time and use the event ID to break ties.
     frame.sparkSession.sql(f"""MERGE INTO {table} t USING incoming_silver s ON {condition}
         WHEN MATCHED AND ((s.ingested_at IS NOT NULL AND t.ingested_at IS NULL)
             OR s.ingested_at > t.ingested_at OR
@@ -91,7 +93,7 @@ Lời dẫn: Khóa Silver gồm sensor, series_kind và cả đầu/cuối kho�
 
 ## 4. Dữ liệu đến muộn và Gold
 
-Source: [refresh_gold](../src/air_quality/processing/tables.py#L77), bắt đầu dòng77. SHA256 `d1eb4fbfe893bbafb6a30c4cc63c7416d05c0d4d30012e5d50361099a2e48ead`.
+Source: [refresh_gold](../src/air_quality/processing/tables.py#L81), bắt đầu dòng81. SHA256 `a8555f29b3315420a78f6a83116f7d9c71da8f62f5ceb6682a4589b3ed665c0d`.
 
 Input: Silver sau MERGE; output: snapshots hourly/daily/freshness mới.
 
@@ -103,6 +105,8 @@ def refresh_gold(spark: SparkSession, namespace: str) -> None:
     đây là chiến lược tối ưu cho hàng tỷ dòng; benchmark sẽ ghi quy mô thực tế.
     """
     silver = spark.table(f"lake.{namespace}.silver")
+    # Both Gold outputs need the same hourly grid. Cache it for this refresh so
+    # the daily aggregation can reuse the join that fills missing hours with nulls.
     hourly = hourly_gold(silver).cache()
     try:
         overwrite_table(hourly, f"lake.{namespace}.hourly", "month")
@@ -119,15 +123,23 @@ Lời dẫn: Watermark không dùng để bỏ vĩnh viễn số đo cũ. Late r
 
 ## 5. Features causal theo giờ thật
 
-Source: [feature_rows](../src/air_quality/forecasting/features.py#L22), bắt đầu dòng22. SHA256 `5cfa43ccbeda7c0ca9d35cb90fbc750bd6aa8c5d162dc04e985e29e494e0078e`.
+Source: [feature_rows](../src/air_quality/forecasting/features.py#L22), bắt đầu dòng22. SHA256 `a56eae246765c37c2ee4e4566a7e01b7eb24477025bddf2b8919f29a3c271720`.
 
 Input: Gold snapshot PM2.5; output: current/lag1/2/3/24/hour và max availability.
 
 ```python
     valid = hourly.filter("parameter_name='pm25' AND has_data AND value IS NOT NULL")
+    # Filter by both observation and ingestion time before building lags or rolling
+    # statistics so a reading that arrived after forecast issue cannot leak in.
     if available_at is not None:
-        valid = valid.filter(F.col("ingested_at") <= F.lit(available_at))
-    base = valid.select("sensor_id", "location_id", "station_name", "period_end",
+        valid = valid.filter((F.col("ingested_at") <= F.lit(available_at)) & (F.col("period_end") <= F.lit(available_at)))
+    # Both bounds are inclusive. Exclude t-24h and compute before missing lags remove rows.
+    history = Window.partitionBy("sensor_id").orderBy(F.col("period_end").cast("long")).rangeBetween(-86399, 0)
+    base = valid.select(F.avg("value").over(history).alias("mean_24h"),
+                        F.stddev_pop("value").over(history).alias("std_24h"),
+                        F.count("value").over(history).alias("valid_hours_24h"),
+                        F.max("ingested_at").over(history).alias("available_window"),
+                        "sensor_id", "location_id", "station_name", "period_end",
                         F.col("value").alias("current_value"), F.col("ingested_at").alias("available_0"))
     for lag in (1, 2, 3, 24):
         # Dịch timestamp của bảng tra cứu về mốc hiện tại: t-lag + lag = t.
@@ -137,15 +149,14 @@ Input: Gold snapshot PM2.5; output: current/lag1/2/3/24/hour và max availabilit
         base = base.join(previous, ["sensor_id", "period_end"], "inner")
     return (base.withColumn("hour_of_day", F.hour(F.from_utc_timestamp("period_end", "Asia/Ho_Chi_Minh")).cast("double"))
             .withColumn("target_time", F.col("period_end") + F.expr("INTERVAL 1 HOUR"))
-            .withColumn("inputs_available_at", F.greatest(*[F.col(f"available_{lag}") for lag in (0, 1, 2, 3, 24)]))
-            .drop(*[f"available_{lag}" for lag in (0, 1, 2, 3, 24)]))
+            .withColumn("inputs_available_at", F.greatest("available_window", *[F.col(f"available_{lag}") for lag in (0, 1, 2, 3, 24)]))
 ```
 
 Lời dẫn: Lag một giờ phải là số đo đúng timestamp t trừ một giờ. Code dịch timestamp bảng tra cứu rồi inner join, không dùng hàng trước trong file. Thiếu một giờ thì mẫu bị loại thay vì kéo một số đo cách xa làm lag. Operational còn lọc ingested_at trước issued_at cho mọi input. Nhãn giờ kế tiếp được join ở hàm riêng và không có trong vector. Test có gap và input đến muộn kiểm hai ranh giới này; split purge loại target chạm validation/test.
 
 ## 6. Đánh giá RF và persistence cùng mẫu
 
-Source: [regression_metrics](../src/air_quality/forecasting/model.py#L28), bắt đầu dòng28. SHA256 `c85f3775646e4749c033ab9e4fc66ffb5226648d51aa8908036f4aac44e12c85`.
+Source: [regression_metrics](../src/air_quality/forecasting/model.py#L29), bắt đầu dòng29. SHA256 `9bf87279f23797d5919b25a69e6f85c6a8532c9d63c33451189775899b709d2b`.
 
 Input: cùng scored test rows, cột prediction hoặc current_value; output: n/MAE/RMSE.
 

@@ -74,6 +74,8 @@ class Collector:
             raise ValueError("resource phải là measurements/hours")
         if start >= end:
             raise ValueError("Cần start < end")
+        # Scope the checkpoint to the source interval and destination. A different
+        # sink must read the page even if the first sink already acknowledged it.
         job_id = stable_hash([run_name, sensor.sensor_id, resource, iso_utc(start), iso_utc(end),
                               self.settings.topic, self.publisher.destination])
         lock = self.settings.state_dir / f"{job_id}.lock"
@@ -87,6 +89,8 @@ class Collector:
             while not done:
                 archive = self.settings.data_dir / "raw" / job_id / f"page-{page:06d}.json"
                 if archive.exists():
+                    # Reuse the archived envelope on retry so event IDs and the
+                    # original ingestion timestamp survive a collector restart.
                     envelope = json.loads(archive.read_text(encoding="utf-8"))
                 else:
                     response = self.client.get(f"sensors/{sensor.sensor_id}/{resource}", {
@@ -110,8 +114,8 @@ class Collector:
                 published += acknowledged
                 total += acknowledged
                 done = len(events) < self.settings.page_size
-                # Tại đây raw đã có và toàn trang đã ACK. Crash trước commit
-                # này chỉ gây retry có ID giống nhau, không làm mất trang.
+                # Move the checkpoint only after the entire page is acknowledged.
+                # A crash before this commit can resend the same stable IDs.
                 self.state.acknowledge(job_id, page + 1, total, done)
                 page += 1
             return {"job_id": job_id, "sensor_id": sensor.sensor_id, "resource": resource,

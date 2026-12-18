@@ -293,6 +293,8 @@ def provision(env_file: Path, namespace: str | None = None, *, output_dir: Path 
     namespace = namespace or os.getenv("AQ_DASHBOARD_NAMESPACE", "live")
     if not re.fullmatch(r"live|replay_[a-z0-9_]{1,33}", namespace):
         raise ValueError("Expected live or replay namespace")
+    # Limit live charts to the active sensor registry at query time. Iceberg
+    # retains the historical rows for stations removed from the live dashboard.
     spec = dashboard_spec(active_only=namespace == "live")
     tables = {row[0] for row in query_trino(f"SHOW TABLES FROM iceberg.{namespace}")["data"]}
     missing_stations: list[str] = []
@@ -323,6 +325,8 @@ def provision(env_file: Path, namespace: str | None = None, *, output_dir: Path 
         spec["charts"] = [chart for chart in spec["charts"] if chart["dataset"] in spec["datasets"]]
     client = SupersetClient(env_file)
     try:
+        # Register Trino as the query engine. Superset's PostgreSQL database
+        # stores dashboard and dataset definitions, while Iceberg holds readings.
         database = client.find("database", "database_name", "Air Quality Lakehouse")
         if database is None:
             database = client.request("POST", "/api/v1/database/", json={
