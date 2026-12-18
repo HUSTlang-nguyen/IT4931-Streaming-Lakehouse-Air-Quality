@@ -4,8 +4,10 @@
 
 Có stack và Gold từ Lab03/04. Không cần viết frontend riêng; cấu hình dashboard được provision bằng Python API và export native YAML.
 
+Lab này giữ cấu hình dashboard cơ bản để học export/import. Giao diện Environmental Intelligence hiện là mặc định của `dashboard`; quy trình live/replay máy mới và state theo namespace nằm trong [README](../README.md).
+
 ```powershell
-.venv/Scripts/python.exe -m air_quality.cli dashboard
+.venv/Scripts/python.exe -m air_quality.cli dashboard --style basic --namespace live
 ```
 
 Mở `http://localhost:18088/superset/dashboard/air-quality-hanoi/`. Username/password ở `.env` cục bộ: SUPERSET_ADMIN_USERNAME/SUPERSET_ADMIN_PASSWORD; không đưa lên slide, log hoặc Git. [dashboard.py](../src/air_quality/dashboard.py) chỉ gửi admin secret tới localhost đã chọn, giữ JWT/CSRF trong session và không log chúng.
@@ -28,6 +30,6 @@ API import_native trong dashboard.py đã chạy thành công với ZIP xuất t
 
 ## Bằng chứng và bài tập
 
-Playwright browser đã render cả8panel; tất cả /api/v1/chart/data trả200, xem screenshot local output/playwright/dashboard-final.png. Đây là kiểm chứng UI thực, khác việc chỉ tạo object qua API. Native export/import cũng đã chạy; ML panels có backtest/actual, RF/persistence metrics và2forecast operational thật; forecast actual chưa tới giữ null.
+Mốc nghiệm thu 24/10/2026: Playwright browser đã render cả8panel; tất cả /api/v1/chart/data trả200, xem screenshot local output/playwright/dashboard-final.png. Đây là kiểm chứng UI thực của lần đó, khác việc chỉ tạo object qua API. Native export/import cũng đã chạy; ML panels có backtest/actual, RF/persistence metrics và2forecast operational thật; forecast actual chưa tới giữ null.
 
 Bài tập: so tuổi dữ liệu raw và hours tại cùng trạm, rồi giải thích vì sao hours có thể chậm hơn raw. Mở một ngày có ít giờ hợp lệ; không diễn giải mean ngày đó như full24giờ. Nếu chart lỗi, xem API chart/data/Trino query trước khi chỉnh màu hoặc điền dữ liệu.

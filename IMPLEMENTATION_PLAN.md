@@ -73,6 +73,13 @@ Chỉ hoàn thành Goal khi P1–P6 có bằng chứng. Thiếu key/API, semanti
 - [x] Tái hiện HTTP 422 và xác định thiếu quyền SELECT trên metadata table_comments; sửa rule Trino và reload.
 - [x] Provision dashboard, kiểm 6 API dữ liệu bằng viewer, kiểm Bronze và metadata ngoài phạm vi vẫn bị chặn. [Bằng chứng](artifacts/reports/superset-metadata-permission-recovery.md).
 
+## Dashboard tái lập — 18/12/2026
+
+- [x] Intelligence trong package src/CLI, chọn namespace, ID ổn định không cần cache Mac, giữ dashboard cũ riêng.
+- [x] Xử lý dữ liệu chưa có, thiếu ML/telemetry, backtest cùng model và operational riêng; không nạp benchmark cũ vào live.
+- [x] README quy trình Windows live và replay từ máy mới, viewer/state/kiểm browser theo namespace; 41 unit offline pass. [Giới hạn kiểm chứng](artifacts/reports/intelligence-reproducibility.md).
+- [ ] Người dùng chạy quy trình README và kiểm UI thật; agent không chạy thay theo yêu cầu.
+
 ## Nghiệm thu Kappa trên Mac · 16/12/2026
 
 - [x] Spark ARM64, Redis, stateful windows, checkpoint và replay. Xem artifacts/reports/redis-streaming.md.

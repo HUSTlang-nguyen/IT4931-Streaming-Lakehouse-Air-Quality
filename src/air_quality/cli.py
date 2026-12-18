@@ -6,6 +6,7 @@ Lệnh backfill lưu mốc thời gian theo run-name; lệnh live có --once đ�
 
 import argparse
 import json
+import os
 import sys
 import time
 from dataclasses import replace
@@ -59,7 +60,10 @@ def parser() -> argparse.ArgumentParser:
     drain.add_argument("--run-name", default="source-backfill")
     drain.add_argument("--batch-size", type=int, default=1000)
     commands.add_parser("smoke")
-    commands.add_parser("dashboard")
+    dashboard = commands.add_parser("dashboard", help="Tạo dashboard Superset từ namespace đã có dữ liệu")
+    dashboard.add_argument("--namespace", help="live hoặc replay_<tên>; mặc định AQ_DASHBOARD_NAMESPACE/live")
+    dashboard.add_argument("--style", choices=["intelligence", "basic"], default="intelligence",
+                           help="Giao diện Environmental Intelligence mặc định; basic giữ dashboard cũ")
     commands.add_parser("benchmark")
     for action in ("train", "predict"):
         ml = commands.add_parser(action)
@@ -153,8 +157,14 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(run(args.env_file)))
             return 0
         if args.command == "dashboard":
-            from air_quality.dashboard import provision
-            print(json.dumps(provision(args.env_file), ensure_ascii=False))
+            namespace = args.namespace or os.getenv("AQ_DASHBOARD_NAMESPACE", "live")
+            if args.style == "intelligence":
+                from air_quality.intelligence import provision_intelligence
+                result = provision_intelligence(args.env_file, namespace)
+            else:
+                from air_quality.dashboard import provision
+                result = provision(args.env_file, namespace=namespace)
+            print(json.dumps(result, ensure_ascii=False))
             return 0
         if args.command in {"start", "stop", "status", "query", "smoke", "process", "test", "train", "predict"}:
             from air_quality import operations

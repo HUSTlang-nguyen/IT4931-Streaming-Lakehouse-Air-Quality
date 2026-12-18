@@ -57,12 +57,12 @@ Các sensor giữ ID và thông tin hai trạm để chạy chung logic, số đ
 dc stop kafka
 air-quality start --services trino postgres superset
 air-quality query "SELECT query_name, batch_id, input_rows, batch_duration_ms, state_rows_total FROM iceberg.$ns.ops_metrics"
-AQ_DASHBOARD_NAMESPACE="$ns" air-quality dashboard
-python scripts/verify_dashboard.py
+air-quality dashboard --namespace "$ns"
+python scripts/verify_dashboard.py --state "artifacts/local/intelligence/$ns.json"
 AQ_REHEARSAL="$ns" python scripts/verify_access.py
 ```
 
-Mở URL Superset được CLI in. Xem PM2.5, PM10, độ phủ, backtest, Pipeline Health. Tài khoản aq_viewer dùng AQ_VIEWER_PASSWORD trong .env. Dữ liệu cũ không có forecast operational mới. Không mô tả việc đổi profile trên laptop là demo mọi daemon đồng thời.
+Mở URL Environmental Intelligence được CLI in, có namespace trong slug. Xem PM2.5, PM10, độ phủ, backtest và telemetry nếu có bảng tương ứng. Tài khoản aq_viewer dùng AQ_VIEWER_PASSWORD trong .env. Dữ liệu cũ không có forecast operational mới. Không mô tả việc đổi profile trên laptop là demo mọi daemon đồng thời. Lệnh `dashboard --style basic` giữ giao diện cũ. Quy trình máy mới đầy đủ ở [README](../README.md).
 
 ### 5. Kiểm thử độc lập
 
@@ -123,9 +123,11 @@ Native dashboard export YAML ở dashboards/export. ZIP ignored được tạo k
 4. Phút 6–8, so sánh hai trạm, RF và persistence. Chart operational phải trống khi chỉ có backtest. Giải thích cửa sổ (t−24h,t] và kiểm tra availability. Không dùng RF trên dữ liệu sinh để kết luận về độ chính xác thật.
 5. Phút 8–10, mở spark-skills.md, scalability-benchmark.md, fault-tolerance.md. Nêu giới hạn local và một lần đo. Không kill dịch vụ hay chạy benchmark trong khi bảo vệ.
 
-Kiểm tra render tùy chọn với Chrome đã cài, Playwright Python trong .venv và viewer đã provision. Chạy `python scripts/check_browser.py`. Ảnh thật nằm ở `output/playwright/kappa-verified.png` (ignored). Dùng ảnh này thay vì kappa-replay.png của lần lỗi cũ. Nếu cần tái tạo dashboard trên máy hiện tại, đặt `ns=replay_mac01` và làm bước 4. Không cần khởi động lại dịch vụ đã healthy.
+Kiểm tra render Intelligence tùy chọn với Chrome, Playwright Python trong .venv và viewer đã cấp quyền theo state: `python scripts/check_intelligence.py --namespace "$ns"`. Ảnh mới lưu theo namespace; dùng URL CLI in ở bước 4. Ảnh `output/playwright/kappa-verified.png` là bằng chứng cũ cho dashboard cơ bản, không phải ảnh kiểm bản Intelligence tái lập mới. Không cần khởi động lại dịch vụ đã healthy.
 
 ## Dashboard mới để bảo vệ · Environmental Intelligence
+
+Ảnh và URL không có hậu tố namespace bên dưới ghi lại lần nghiệm thu Mac 16/12/2026. Từ bản tái lập mới, dùng `air-quality dashboard --namespace "$ns"`; không cần snapshot replay_mac01. Script kiểm ảnh là `python scripts/check_intelligence.py --namespace "$ns"`. Các số mẫu/model/benchmark cũ chỉ áp dụng lần nghiệm thu đó, không phải điều kiện của dashboard mới.
 
 Mở [Hanoi Air Quality — Environmental Intelligence](http://localhost:18088/superset/dashboard/hanoi-environmental-intelligence/) bằng aq_viewer. Dashboard cũ vẫn ở đường dẫn replay_mac01 bên trên. Không cần chạy Spark khi BI đang phục vụ snapshot.
 

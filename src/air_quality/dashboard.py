@@ -252,11 +252,11 @@ def chart_uuids(client: SupersetClient, chart_ids: list[int]) -> dict[int, str]:
     return result
 
 
-def provision(env_file: Path) -> dict:
+def provision(env_file: Path, namespace: str | None = None) -> dict:
     """Tạo/update database→datasets→charts→layout; export spec không chứa credentials."""
     spec = dashboard_spec()
     from air_quality.operations import query_trino
-    namespace = os.getenv("AQ_DASHBOARD_NAMESPACE", "live")
+    namespace = namespace or os.getenv("AQ_DASHBOARD_NAMESPACE", "live")
     if not re.fullmatch(r"live|replay_[a-z0-9_]{1,33}", namespace):
         raise ValueError("Expected live or replay namespace")
     tables = {row[0] for row in query_trino(f"SHOW TABLES FROM iceberg.{namespace}")["data"]}
