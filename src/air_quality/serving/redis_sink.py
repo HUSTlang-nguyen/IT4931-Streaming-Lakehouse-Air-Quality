@@ -4,7 +4,8 @@ import time
 from datetime import datetime, timezone
 from typing import Any
 
-# One checkpoint generation owns a namespace. Refuse an unrelated writer.
+# Check the generation and batch ID, replace the hash fields, and renew its TTL
+# in one atomic operation per key. This guard lasts as long as the key exists.
 WRITE = """
 local gen = redis.call('HGET',KEYS[1],'generation')
 if gen and gen ~= ARGV[1] then return redis.error_reply('checkpoint generation conflict') end

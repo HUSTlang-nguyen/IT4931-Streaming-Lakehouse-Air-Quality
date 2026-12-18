@@ -43,6 +43,8 @@ def ingest(namespace: str, topic: str, checkpoint: Path, continuous: bool, max_o
         ensure_bucket()
         spark = spark_session("air-quality-ingest")
         try:
+            # A new query starts at the earliest retained Kafka offsets. On restart
+            # Spark resumes from the checkpoint and detects missing offsets.
             stream = (spark.readStream.format("kafka")
                       .option("kafka.bootstrap.servers", os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092"))
                       .option("subscribe", topic).option("startingOffsets", "earliest")
@@ -74,6 +76,8 @@ def ingest(namespace: str, topic: str, checkpoint: Path, continuous: bool, max_o
                 finally:
                     frame.unpersist()
 
+            # Each callback processes the offsets of one micro-batch. If it fails
+            # after an Iceberg commit, Spark can retry those offsets on restart.
             writer = (stream.writeStream.queryName("history_" + namespace).foreachBatch(batch)
                       .option("checkpointLocation", str(checkpoint)))
             seconds = int(os.getenv("AQ_TRIGGER_SECONDS", "60"))
@@ -84,6 +88,8 @@ def ingest(namespace: str, topic: str, checkpoint: Path, continuous: bool, max_o
             seen = {}
             if not continuous:
                 history.awaitTermination()
+            # The historical query and the Redis serving branch have independent
+            # progress. The historical path can still apply older corrections.
             serving = start_serving(stream, namespace, checkpoint.parent / ("serving_" + namespace), continuous, f"{min(seconds, 30)} seconds")
             queries = [history, *serving]
             if continuous:

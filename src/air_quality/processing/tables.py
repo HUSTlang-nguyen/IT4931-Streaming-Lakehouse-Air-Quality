@@ -47,6 +47,8 @@ def ensure_table(frame: DataFrame, name: str, partition: str | None = None) -> N
 def merge_bronze(frame: DataFrame, namespace: str) -> None:
     """Giữ một lần quan sát event_id; Kafka retry có offset mới không nhân raw logic."""
     table = f"lake.{namespace}.bronze"
+    # Deduplicate within this batch before checking IDs already stored in Iceberg.
+    # A retried event can arrive at a new Kafka offset with the same event ID.
     source = latest_per_key(frame, ["event_id"])
     ensure_table(source, table, "day")
     source.createOrReplaceTempView("incoming_bronze")
@@ -61,6 +63,8 @@ def merge_silver(frame: DataFrame, namespace: str) -> None:
     ensure_table(source, table, "month")
     source.createOrReplaceTempView("incoming_silver")
     condition = " AND ".join(f"t.{key}=s.{key}" for key in SILVER_KEYS)
+    # A correction shares the original sensor, series kind, and measurement period.
+    # Prefer the newest ingestion time and use the event ID to break ties.
     frame.sparkSession.sql(f"""MERGE INTO {table} t USING incoming_silver s ON {condition}
         WHEN MATCHED AND ((s.ingested_at IS NOT NULL AND t.ingested_at IS NULL)
             OR s.ingested_at > t.ingested_at OR
@@ -81,6 +85,8 @@ def refresh_gold(spark: SparkSession, namespace: str) -> None:
     đây là chiến lược tối ưu cho hàng tỷ dòng; benchmark sẽ ghi quy mô thực tế.
     """
     silver = spark.table(f"lake.{namespace}.silver")
+    # Both Gold outputs need the same hourly grid. Cache it for this refresh so
+    # the daily aggregation can reuse the join that fills missing hours with nulls.
     hourly = hourly_gold(silver).cache()
     try:
         overwrite_table(hourly, f"lake.{namespace}.hourly", "month")

@@ -115,6 +115,8 @@ def hourly_gold(silver: DataFrame) -> DataFrame:
     registry = registry.unionByName(legacy)
     grid = registry.crossJoin(bounds).withColumn("period_end", F.explode(F.sequence("first_hour", "last_hour", F.expr("INTERVAL 1 HOUR")))).drop("first_hour", "last_hour")
     source = hours.select("sensor_id", "period_end", F.col("value").alias("source_value"), "quality_flags", "observed_count", "ingested_at")
+    # Keep every expected hour when a sensor has gaps. A valid zero remains a
+    # measurement, while an absent or invalid reading becomes null.
     joined = grid.join(source, ["sensor_id", "period_end"], "left")
     valid = F.coalesce((F.size("quality_flags") == 0) & F.col("source_value").isNotNull(), F.lit(False))
     return (joined.withColumn("has_data", valid)

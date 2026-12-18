@@ -1,6 +1,18 @@
 # Context triển khai hiện tại
 
+Mốc bàn giao STEP-037: báo cáo và slide bảo vệ PDF có đường dẫn trong README, nhánh `feat/architecture-comments-report` từ `f8e9956`. Bằng chứng runtime tham chiếu STEP-033.
+
+Mốc chú thích STEP-036, 18/12/2026, nền `f8e9956`: code minh họa kiến trúc có thêm comment tiếng Anh, đoạn trích thuyết trình đồng bộ với source. 45 unit test đạt và AST/cấu hình thực thi trùng bản nền.
+
+Mốc trình chiếu STEP-035, 18/12/2026, nền `f8e9956`: bản mở rộng gồm 23 slide HUST 4:3, có slide PM2.5/PM10, các slide kiến trúc chi tiết và lời dẫn cho từng trang. Báo cáo LaTeX và bằng chứng runtime vẫn tham chiếu STEP-034 và STEP-033.
+
+Mốc tài liệu STEP-034, 18/12/2026: bộ bảo vệ `IT4931-Bao-ve` đã xuất từ worktree detached `f8e9956`, khớp main trên remote. Báo cáo và slide cập nhật registry, nhánh Redis, trạng thái Windows live và phạm vi từng phép thử. Trino chỉ đọc xác nhận lại số liệu STEP-033. Đây là mốc tài liệu, trạng thái runtime tham chiếu STEP-033.
+
+Mốc runtime local STEP-033, 18/12/2026, `main` tại `f8e9956`: Collector/processor đã chạy lại theo registry Lưu Quang Vũ và Nhân Chính, cả 9 dịch vụ đang hoạt động. Trino Gold xác nhận 18 giá trị giờ hợp lệ mỗi sensor Lưu Quang Vũ, 170 mỗi sensor Nhân Chính. [Dashboard chính](http://localhost:18088/superset/dashboard/air-quality-hanoi/) đã cập nhật và Chrome viewer kiểm 6/6 API dữ liệu HTTP 200. Lần này thu live, chưa backfill 180 ngày hoặc train/forecast.
+
 Mốc tài liệu STEP-031, 18/12/2026, nền main `482d8d5` (STEP-030 đã push): README hiện có hai đường rõ ràng ngay trong file: máy mới cài môi trường → thu `/hours`/process → mở dashboard; máy đã có môi trường/dữ liệu giữ hai lệnh mở dashboard sau cập nhật code nếu cần. Có chỉ dẫn thiếu data trạm mới, replay, train tùy chọn và bật pipeline thu tiếp. Chỉ thay tài liệu, đối chiếu lệnh với CLI/Compose và kiểm repository; không chạy dịch vụ/thu dữ liệu thay người dùng. Trạng thái runtime/registry vẫn là STEP-030 dưới đây. Kiểm Git để xác nhận commit docs sau checkpoint.
+
+Mốc local STEP-032, 18/12/2026: đã fast-forward `main` lên `f8e9956`. Bằng chứng chạy Windows local trong STEP-032 thuộc bản `6702df1`: 9 dịch vụ sẵn sàng, 336 giá trị theo giờ tại Nhân Chính, Bách Khoa trả 0 trong kỳ thu 7 ngày, dashboard 6/6 API dữ liệu HTTP 200. Lượt pull chỉ cập nhật Git, chưa chạy lại stack hoặc thu dữ liệu trạm mới trên bản vừa pull. Kiểm tra runtime bằng `air_quality.cli status` trước khi tiếp tục.
 
 Checkpoint STEP-030, 18/12/2026, nền main `3f22e70`: theo yêu cầu mới nhất, registry thu chuyển sang Lưu Quang Vũ 2161292 (PM2.5 7772032/PM10 7772048) + Nhân Chính. ĐHBK nằm trong LEGACY/KNOWN registry để normalize/replay/Gold refresh/analytics giữ lịch sử; train live chỉ nhận PM2.5 đang theo dõi, hash có sensor IDs và predict từ chối model khác danh sách trạm. Chưa ingest/refresh Gold/train bộ trạm mới; không tự chạy Collector/Spark/dịch vụ thay người dùng. API nguồn được đọc để kiểm metadata/coverage, không đưa dữ liệu vào Kafka/lakehouse. [Hướng dẫn chuyển trạm](station-migration.md).
 

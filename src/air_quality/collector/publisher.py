@@ -69,12 +69,16 @@ class KafkaPublisher:
 
         for event in events:
             payload = json.dumps(event, ensure_ascii=False, allow_nan=False).encode("utf-8")
+            # A stable key routes a sensor's events to the same partition while
+            # partitioning stays fixed. Offsets order broker writes within a partition.
             try:
                 self.producer.produce(self.topic, key=str(event["sensor_id"]), value=payload, on_delivery=delivered)
             except BufferError:
                 self.producer.poll(1)
                 self.producer.produce(self.topic, key=str(event["sensor_id"]), value=payload, on_delivery=delivered)
             self.producer.poll(0)
+        # Queueing a message is asynchronous. The caller can advance the page only
+        # after every delivery callback finishes successfully.
         outstanding = self.producer.flush(35)
         if outstanding or errors:
             raise RuntimeError(f"Kafka chưa ACK toàn trang: pending={outstanding}, delivery_errors={len(errors)}")

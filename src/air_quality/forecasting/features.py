@@ -20,6 +20,8 @@ def feature_rows(hourly: DataFrame, available_at: datetime | None = None) -> Dat
     Operational loại observation thu sau issued_at trước khi tạo mọi lag.
     """
     valid = hourly.filter("parameter_name='pm25' AND has_data AND value IS NOT NULL")
+    # Filter by both observation and ingestion time before building lags or rolling
+    # statistics so a reading that arrived after forecast issue cannot leak in.
     if available_at is not None:
         valid = valid.filter((F.col("ingested_at") <= F.lit(available_at)) & (F.col("period_end") <= F.lit(available_at)))
     # Both bounds are inclusive. Exclude t-24h and compute before missing lags remove rows.
