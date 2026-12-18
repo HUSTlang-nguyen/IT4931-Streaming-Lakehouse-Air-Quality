@@ -93,7 +93,11 @@ Chỉ hoàn thành Goal khi P1–P6 có bằng chứng. Thiếu key/API, semanti
 - [x] README vẫn hai lệnh, sửa URL; đồng bộ hướng dẫn, kiểm 45 unit và cấu trúc repository. Giữ export local người dùng ngoài commit.
 - [ ] Người dùng thu lịch sử trạm mới/process/train và chạy Spark regression khi sẵn sàng; chưa có bằng chứng runtime cho pipeline/ML registry mới.
 
-## Nghiệm thu Kappa trên Mac · 16/12/2026 (lịch sử)
+## README máy mới và máy đã có — 18/12/2026
+
+- [x] README có lệnh cài đặt/thu dữ liệu/process/mở BI cho máy mới; máy đã có dữ liệu giữ hai lệnh dashboard, có xử lý thiếu trạm/replay và cách thu tiếp. Chỉ sửa docs, không chạy thay người dùng.
+
+## Nghiệm thu Kappa trên Mac · 16/12/2026 (bằng chứng cũ)
 
 - [x] Spark ARM64, Redis, stateful windows, checkpoint và replay. Xem artifacts/reports/redis-streaming.md.
 - [x] Spark nâng cao, ML rehearsal và bảy benchmark. Xem artifacts/reports/spark-skills.md và scalability-benchmark.md.
