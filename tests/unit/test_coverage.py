@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from air_quality.config.settings import SENSORS
+from air_quality.config.settings import KNOWN_SENSORS, SENSORS
 from air_quality.contracts.events import iso_utc, make_event, utc_datetime
 from air_quality.observability.coverage import profile_events
 
@@ -56,7 +56,7 @@ def test_captured_public_payloads_work_offline_without_api_key():
     """Mẫu schema thật được cố định, khác synthetic test và không gọi mạng."""
     samples = json.loads((Path(__file__).parents[1] / "fixtures/openaq-hourly-sample.json").read_text(encoding="utf-8"))
     events = []
-    sensors = {sensor.sensor_id: sensor for sensor in SENSORS}
+    sensors = {sensor.sensor_id: sensor for sensor in KNOWN_SENSORS}
     for sample in samples["samples"]:
         events.append(make_event(sensors[sample["sensor_id"]], "hours", sample["row"], {}, "fixture", 1, 0,
                                  utc_datetime(sample["captured_at"]), "backfill", START, START + timedelta(days=1)))

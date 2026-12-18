@@ -15,6 +15,7 @@ from pyspark.ml.regression import RandomForestRegressor
 from pyspark.sql import DataFrame, SparkSession, Window, functions as F
 
 from air_quality.collector.service import atomic_json
+from air_quality.config.settings import KNOWN_SENSORS, SENSORS
 from air_quality.forecasting.features import FEATURES, chronological_splits, feature_rows, labelled_rows, split_bounds
 from air_quality.observability.evidence import evidence_context
 from air_quality.processing.tables import ensure_table, namespace_name
@@ -92,7 +93,10 @@ def train(spark: SparkSession, namespace: str = "live", model_root: Path = Path(
         model_root = model_root / namespace
     table = f"lake.{namespace}.hourly"
     snapshot = spark.sql(f"SELECT snapshot_id FROM {table}.snapshots ORDER BY committed_at DESC LIMIT 1").first()[0]
-    config = {"seed": 42, "numTrees": 30, "depth_candidates": [5, 8], "features": FEATURES, "split": [70, 15, 15]}
+    sensor_ids = sorted(s.sensor_id for s in (SENSORS if namespace == "live" else KNOWN_SENSORS)
+                        if s.parameter == "pm25")
+    config = {"seed": 42, "numTrees": 30, "depth_candidates": [5, 8], "features": FEATURES,
+              "split": [70, 15, 15], "sensor_ids": sensor_ids}
     version = "rf-" + hashlib.sha256(json.dumps([namespace, snapshot, config], sort_keys=True).encode()).hexdigest()[:16]
     root = model_root / version
     manifest_path = root / "manifest.json"
@@ -100,7 +104,8 @@ def train(spark: SparkSession, namespace: str = "live", model_root: Path = Path(
         report = json.loads(manifest_path.read_text())
         atomic_json(model_root / "latest.json", report)
         return report
-    hourly = spark.read.option("snapshot-id", str(snapshot)).table(table).cache()
+    # Dữ liệu lịch sử ĐHBK vẫn còn trong Gold, nhưng không huấn luyện live mới.
+    hourly = spark.read.option("snapshot-id", str(snapshot)).table(table).filter(F.col("sensor_id").isin(sensor_ids)).cache()
     samples = labelled_rows(hourly).cache()
     now = datetime.now(timezone.utc)
     report = {"model_version": version, "source_snapshot": snapshot, "namespace": namespace, "config": config,
@@ -109,7 +114,10 @@ def train(spark: SparkSession, namespace: str = "live", model_root: Path = Path(
               "provenance": evidence_context(), "stations": []}
     metric_rows = []
     try:
-        for sensor in hourly.filter("parameter_name='pm25'").select("sensor_id").distinct().collect():
+        observed = hourly.filter("parameter_name='pm25' AND value IS NOT NULL").select("sensor_id").distinct().collect()
+        if not observed or (namespace == "live" and {s.sensor_id for s in observed} != set(sensor_ids)):
+            raise ValueError("Thiếu dữ liệu PM2.5 của trạm đang theo dõi; backfill/process trước khi train")
+        for sensor in observed:
             sensor_id = sensor.sensor_id
             rows = samples.filter(F.col("sensor_id") == sensor_id).cache()
             try:
@@ -185,6 +193,9 @@ def predict(spark: SparkSession, namespace: str = "live", model_root: Path = Pat
         raise ValueError("Feature schema changed. Train a compatible model before prediction.")
     if manifest["namespace"] != namespace:
         raise ValueError("Model namespace khác dữ liệu forecast")
+    if namespace == "live" and {s["sensor_id"] for s in manifest["stations"]} != {
+            s.sensor_id for s in SENSORS if s.parameter == "pm25"}:
+        raise ValueError("Danh sách trạm đã đổi; train lại model live trước khi predict")
     issued = issued_at or datetime.now(timezone.utc)
     if datetime.fromisoformat(manifest["trained_at"]) > issued:
         raise ValueError("Model chưa tồn tại tại issued_at")

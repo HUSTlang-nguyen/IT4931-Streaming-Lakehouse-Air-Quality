@@ -1,6 +1,6 @@
 """CLI Python production; lab gọi cùng service, không tạo logic nghiệp vụ riêng.
 
-Ví dụ: air-quality inspect --sensor 13502154 --resource hours --start ... --end ...
+Ví dụ: air-quality inspect --sensor 7772032 --resource hours --start ... --end ...
 Lệnh backfill lưu mốc thời gian theo run-name; lệnh live có --once để demo hữu hạn.
 """
 
@@ -62,8 +62,8 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("smoke")
     dashboard = commands.add_parser("dashboard", help="Tạo dashboard Superset từ namespace đã có dữ liệu")
     dashboard.add_argument("--namespace", help="live hoặc replay_<tên>; mặc định AQ_DASHBOARD_NAMESPACE/live")
-    dashboard.add_argument("--style", choices=["intelligence", "basic"], default="intelligence",
-                           help="Giao diện Environmental Intelligence mặc định; basic giữ dashboard cũ")
+    dashboard.add_argument("--style", choices=["basic", "intelligence"], default="basic",
+                           help="Dùng dashboard Chất lượng không khí Hà Nội; intelligence là alias cũ của basic")
     commands.add_parser("benchmark")
     for action in ("train", "predict"):
         ml = commands.add_parser(action)
@@ -158,12 +158,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "dashboard":
             namespace = args.namespace or os.getenv("AQ_DASHBOARD_NAMESPACE", "live")
-            if args.style == "intelligence":
-                from air_quality.intelligence import provision_intelligence
-                result = provision_intelligence(args.env_file, namespace)
-            else:
-                from air_quality.dashboard import provision
-                result = provision(args.env_file, namespace=namespace)
+            from air_quality.dashboard import provision
+            result = provision(args.env_file, namespace=namespace)
             print(json.dumps(result, ensure_ascii=False))
             return 0
         if args.command in {"start", "stop", "status", "query", "smoke", "process", "test", "train", "predict"}:

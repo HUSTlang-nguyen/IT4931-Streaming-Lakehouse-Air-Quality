@@ -23,11 +23,19 @@ class Sensor:
 
 
 SENSORS = (
-    Sensor(4946813, 13502154, "pm25", "ĐHBK"),
-    Sensor(4946813, 13502152, "pm10", "ĐHBK"),
+    Sensor(2161292, 7772032, "pm25", "Lưu Quang Vũ"),
+    Sensor(2161292, 7772048, "pm10", "Lưu Quang Vũ"),
     Sensor(4946812, 13502151, "pm25", "Công viên Nhân Chính"),
     Sensor(4946812, 13502153, "pm10", "Công viên Nhân Chính"),
 )
+
+# Ngừng thu ĐHBK; registry lịch sử vẫn nhận đúng ID khi replay/refresh Gold.
+# Không đổi nhãn các số đo cũ thành trạm thay thế.
+LEGACY_SENSORS = (
+    Sensor(4946813, 13502154, "pm25", "ĐHBK"),
+    Sensor(4946813, 13502152, "pm10", "ĐHBK"),
+)
+KNOWN_SENSORS = SENSORS + LEGACY_SENSORS
 
 
 @dataclass(frozen=True, slots=True)

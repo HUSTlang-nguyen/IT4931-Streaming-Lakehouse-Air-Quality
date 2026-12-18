@@ -8,7 +8,7 @@ from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 from pyspark.sql.types import IntegerType, StringType, StructField, StructType
 
-from air_quality.config.settings import SENSORS
+from air_quality.config.settings import KNOWN_SENSORS, LEGACY_SENSORS, SENSORS
 
 
 ENVELOPE_SCHEMA = StructType([
@@ -62,7 +62,7 @@ def normalize(frame: DataFrame, *, virtual_sensors: int = 0) -> DataFrame:
           .withColumn("latitude", F.get_json_object("location_metadata", "$.coordinates.latitude").cast("double"))
           .withColumn("longitude", F.get_json_object("location_metadata", "$.coordinates.longitude").cast("double")))
     known = F.lit(False)
-    for sensor in SENSORS:
+    for sensor in KNOWN_SENSORS:
         known = known | ((F.col("sensor_id") == sensor.sensor_id) & (F.col("location_id") == sensor.location_id)
                          & (F.col("parameter_name") == sensor.parameter))
     if virtual_sensors:
@@ -107,6 +107,12 @@ def hourly_gold(silver: DataFrame) -> DataFrame:
     registry = silver.sparkSession.createDataFrame(
         [(s.sensor_id, s.location_id, s.station_name, s.parameter) for s in SENSORS],
         "sensor_id INT, location_id INT, station_name STRING, parameter_name STRING")
+    # Full Gold refresh không được làm mất lịch sử trạm đã ngừng theo dõi.
+    # Chỉ thêm legacy đã có trong Silver, tránh sinh hàng thiếu cho trạm chưa thu.
+    legacy = silver.sparkSession.createDataFrame(
+        [(s.sensor_id, s.location_id, s.station_name, s.parameter) for s in LEGACY_SENSORS],
+        registry.schema).join(hours.select("sensor_id").distinct(), "sensor_id", "left_semi")
+    registry = registry.unionByName(legacy)
     grid = registry.crossJoin(bounds).withColumn("period_end", F.explode(F.sequence("first_hour", "last_hour", F.expr("INTERVAL 1 HOUR")))).drop("first_hour", "last_hour")
     source = hours.select("sensor_id", "period_end", F.col("value").alias("source_value"), "quality_flags", "observed_count", "ingested_at")
     joined = grid.join(source, ["sensor_id", "period_end"], "left")

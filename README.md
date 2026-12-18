@@ -11,7 +11,7 @@ Trong PowerShell tại thư mục project, khi đã cài môi trường và có 
 .venv/Scripts/python.exe -m air_quality.cli dashboard --namespace live
 ```
 
-Mở **[Environmental Intelligence](http://localhost:18088/superset/dashboard/hanoi-environmental-intelligence-live/)**.
+Mở **[Chất lượng không khí Hà Nội](http://localhost:18088/superset/dashboard/air-quality-hanoi/)**.
 
 Đăng nhập bằng `SUPERSET_ADMIN_USERNAME` và `SUPERSET_ADMIN_PASSWORD` trong `.env`.
 

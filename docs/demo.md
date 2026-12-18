@@ -58,11 +58,11 @@ dc stop kafka
 air-quality start --services trino postgres superset
 air-quality query "SELECT query_name, batch_id, input_rows, batch_duration_ms, state_rows_total FROM iceberg.$ns.ops_metrics"
 air-quality dashboard --namespace "$ns"
-python scripts/verify_dashboard.py --state "artifacts/local/intelligence/$ns.json"
+python scripts/verify_dashboard.py
 AQ_REHEARSAL="$ns" python scripts/verify_access.py
 ```
 
-Mở URL Environmental Intelligence được CLI in, có namespace trong slug. Xem PM2.5, PM10, độ phủ, backtest và telemetry nếu có bảng tương ứng. Tài khoản aq_viewer dùng AQ_VIEWER_PASSWORD trong .env. Dữ liệu cũ không có forecast operational mới. Không mô tả việc đổi profile trên laptop là demo mọi daemon đồng thời. Lệnh `dashboard --style basic` giữ giao diện cũ. Quy trình máy mới đầy đủ ở [hướng dẫn tái lập](reproducibility.md).
+Mở URL Chất lượng không khí Hà Nội được CLI in, có namespace trong slug. Xem PM2.5, PM10, độ phủ, backtest và telemetry nếu có bảng tương ứng. Tài khoản aq_viewer dùng AQ_VIEWER_PASSWORD trong .env. Dữ liệu cũ không có forecast operational mới. Không mô tả việc đổi profile trên laptop là demo mọi daemon đồng thời. Chỉ dùng giao diện này; alias `--style intelligence` cũng cập nhật bản cũ. Quy trình máy mới đầy đủ ở [hướng dẫn tái lập](reproducibility.md).
 
 ### 5. Kiểm thử độc lập
 
@@ -77,7 +77,7 @@ Suite mặc định bỏ qua live và bước đối soát cần AQ_REHEARSAL. B
 
 ### 6. Khi có key OpenAQ
 
-Điền key trực tiếp trong .env. Bật collector và processor cùng Kafka, MinIO, catalog, Redis. Dùng lệnh trong README cho backfill. Theo dõi `artifacts/local/processor-heartbeat.json`, trạng thái hai query phục vụ và `ops_metrics`. Không phát replay vào live. Tránh train nếu chưa đủ lịch sử. Chỉ gọi predict khi đã train lại schema mới và có dữ liệu gần thời điểm phát hành.
+Điền key trực tiếp trong .env. Bật collector và processor cùng Kafka, MinIO, catalog, Redis. Dùng [hướng dẫn chuyển trạm](station-migration.md) hoặc mục thu lịch sử bên dưới cho backfill. Theo dõi `artifacts/local/processor-heartbeat.json`, trạng thái hai query phục vụ và `ops_metrics`. Không phát replay vào live. Tránh train nếu chưa đủ lịch sử. Chỉ gọi predict khi đã train lại schema mới và có dữ liệu gần thời điểm phát hành.
 
 ## Quy trình lịch sử trên máy đã có dữ liệu
 

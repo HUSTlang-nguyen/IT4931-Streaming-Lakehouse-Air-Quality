@@ -2,21 +2,19 @@
 
 [Quay lại README](../README.md).
 
-Python/PySpark phân tích PM2.5, PM10 tại ĐHBK và Công viên Nhân Chính, Hà Nội. Hai điểm quan trắc không đại diện toàn thành phố.
+Python/PySpark phân tích PM2.5, PM10 tại Lưu Quang Vũ và Công viên Nhân Chính, Hà Nội; các báo cáo cũ vẫn dùng ĐHBK đúng kỳ đo. Hai điểm quan trắc không đại diện toàn thành phố.
 
 OpenAQ → Collector → Kafka → Spark → Iceberg/MinIO → Trino → Superset. Spark còn có nhánh cửa sổ/state/checkpoint phục vụ Redis và Random Forest so với persistence. Xem [kiến trúc](architecture.md), [báo cáo IT4931](final-report.md), [ma trận yêu cầu](course-requirements-audit.md).
 
 ## Dashboard nào được tạo?
 
-Lệnh `dashboard` mặc định tạo **Environmental Intelligence**, giao diện trong ảnh nhóm đã gửi. Mỗi namespace có dashboard, dataset và chart riêng; chạy lại cập nhật theo tên, không cần ID/cache từ máy Mac.
+Lệnh `dashboard` cập nhật **Chất lượng không khí Hà Nội**, giữ dashboard cũ theo slug và ID trên máy. Chỉ dùng một giao diện. `--style basic` và alias cũ `--style intelligence` đều gọi bản này; không tạo lại Environmental Intelligence.
 
-| Lệnh sau `python -m air_quality.cli` | Đầu ra |
-| --- | --- |
-| `dashboard --namespace live` | Environmental Intelligence dùng dữ liệu thật ở live |
-| `dashboard --namespace replay_demo_<run>` | Cùng giao diện, ghi rõ REPLAY, dùng lần diễn tập đã chọn |
-| `dashboard --style basic --namespace live` | Dashboard cơ bản cũ, được giữ riêng |
+- `dashboard --namespace live`: [dashboard chính](http://localhost:18088/superset/dashboard/air-quality-hanoi/).
+- `dashboard --namespace replay_demo_<run>`: bản diễn tập tách dữ liệu, mở URL CLI in.
+- Khi cập nhật live, CLI sao lưu rồi bỏ đúng dashboard `hanoi-environmental-intelligence-live` nếu còn tồn tại. Giữ charts/datasets và dashboard khác; backup nằm trong `artifacts/local/retired-intelligence-*`.
 
-URL live mới: **http://localhost:18088/superset/dashboard/hanoi-environmental-intelligence-live/**. Namespace replay có slug riêng; dùng URL do CLI in ra. Script tương thích `python scripts/intelligence.py --namespace live` gọi cùng package.
+Từ 18/12/2026, trạm thu mới là **Lưu Quang Vũ + Công viên Nhân Chính**. ĐHBK được giữ trong registry lịch sử, không đổi nhãn số đo cũ. [Cách chuyển trạm và thu dữ liệu](station-migration.md).
 
 Merge/pull chỉ chuyển code và cấu hình. Dữ liệu Iceberg/MinIO, metadata Superset/PostgreSQL, model, checkpoint và `.env` nằm trên máy đã chạy, không nằm trong Git. Chọn một trong hai quy trình dưới đây.
 
@@ -36,7 +34,7 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 
 Giữ các thay đổi local trước khi pull; nếu Git báo xung đột thì xử lý trước khi tiếp tục. Không ghi đè `.env` đang dùng: CLI start chỉ sinh credential còn thiếu. Xem password bằng editor local, không dán secret vào chat hoặc Git.
 
-## A. Máy đã có dữ liệu live: mở giao diện mới
+## A. Máy đã có dữ liệu live: mở dashboard
 
 Quy trình này không chạy lại ingest hoặc train. Nếu processor đang chạy trên máy ít RAM, dừng riêng nó trước khi mở BI; checkpoint được giữ.
 
@@ -47,7 +45,7 @@ docker compose --env-file .env -f infra/compose.yaml --profile pipeline stop pro
 .venv/Scripts/python.exe -m air_quality.cli dashboard --namespace live
 ```
 
-Cần bảng `iceberg.live.hourly` có dữ liệu. Dashboard tự lấy khoảng thời gian, số ô giờ và độ phủ tại máy đang chạy. Chưa có backtest thì hiện hướng dẫn ở Predictive Analytics; thiếu `ops_metrics` thì hiện trạng thái chưa có telemetry. Khi đã train hoặc có telemetry, chạy lại cùng lệnh dashboard để thêm biểu đồ tương ứng. Không nạp số RF, Redis, recovery hoặc benchmark của máy khác vào dữ liệu live.
+Cần các bảng Gold `hourly`, `daily`, `freshness`. Biểu đồ quan trắc xem 7 ngày gần nhất; bảng độ phủ xem toàn kỳ đã thu. Chưa có bảng ML/telemetry thì bỏ panel tương ứng. Banner ghi rõ trạm chưa có số đo hợp lệ trong kỳ đã xử lý. Khi đã train hoặc có telemetry, chạy lại cùng lệnh dashboard để thêm biểu đồ tương ứng. Không nạp số RF, Redis, recovery hoặc benchmark của máy khác vào dữ liệu live.
 
 Đăng nhập Superset bằng `SUPERSET_ADMIN_USERNAME` và `SUPERSET_ADMIN_PASSWORD` trong `.env`. Nếu schema/bảng chưa tồn tại, dùng quy trình B để diễn tập hoặc thu dữ liệu thật theo [Lab 02](../labs/02-collector.md) và [Lab 03](../labs/03-lakehouse.md). Xem mục dữ liệu thật bên dưới.
 
@@ -92,26 +90,26 @@ docker compose --env-file .env -f infra/compose.yaml stop kafka
 .venv/Scripts/python.exe -m air_quality.cli dashboard --namespace $ns
 ```
 
-Mở URL CLI vừa in, có đuôi `hanoi-environmental-intelligence-replay-demo-<run>/`. Giao diện ghi rõ REPLAY và phạm vi dữ liệu của lần chạy này. Các thẻ SIGKILL/benchmark trong ảnh Mac là bằng chứng của một lần thử riêng; dashboard tái lập không lấy chúng làm số liệu của máy mới.
+Mở URL CLI vừa in, có đuôi `air-quality-hanoi-replay-demo-<run>/`. Giao diện ghi rõ REPLAY. Các thẻ SIGKILL/benchmark trong ảnh Mac là bằng chứng của một lần thử riêng; dashboard tái lập không lấy chúng làm số liệu của máy mới.
 
 ### 4. Cấp quyền viewer và kiểm tra tùy chọn
 
 Admin có thể mở dashboard ngay. Để dùng tài khoản chỉ đọc `aq_viewer`, chạy:
 
 ```powershell
-.venv/Scripts/python.exe scripts/verify_dashboard.py --state "artifacts/local/intelligence/$ns.json"
+.venv/Scripts/python.exe scripts/verify_dashboard.py
 ```
 
-Mật khẩu viewer là `AQ_VIEWER_PASSWORD` trong `.env`. State này chứa ID của máy đang chạy, do lệnh dashboard tự tạo; xóa/mất file thì tạo lại dashboard để khôi phục mapping, không nhân bản chart.
+Mật khẩu viewer là `AQ_VIEWER_PASSWORD` trong `.env`. State `artifacts/local/dashboard-provision.json` của lần provision gần nhất chứa ID của máy đang chạy, do lệnh dashboard tự tạo; xóa/mất file thì tạo lại dashboard để khôi phục mapping, không nhân bản chart.
 
 Nếu muốn kiểm ảnh render, cần Google Chrome và thêm Playwright vào venv. Đây là công cụ kiểm tra tùy chọn:
 
 ```powershell
 .venv/Scripts/python.exe -m pip install playwright
-.venv/Scripts/python.exe scripts/check_intelligence.py --namespace $ns
+.venv/Scripts/python.exe scripts/check_browser.py
 ```
 
-Ảnh và kết quả kiểm nằm trong `output/playwright/` và `artifacts/local/intelligence/`. Script kiểm nhận số chart của namespace, không ép 17 chart hoặc số dòng của snapshot Mac. Khi dùng `live`, thay `$ns` bằng `live` ở hai lệnh kiểm tra.
+Ảnh kiểm nằm trong `output/playwright/`. Công cụ đọc state của lần provision gần nhất, không ép số chart hoặc số dòng của snapshot Mac. Tạo lại dashboard đúng namespace trước khi kiểm.
 
 ## Mở lại sau khi đóng PowerShell hoặc khởi động máy
 
@@ -123,7 +121,7 @@ $ns = "replay_demo_<run_id_da_luu>"
 .venv/Scripts/python.exe -m air_quality.cli dashboard --namespace $ns
 ```
 
-Quên namespace thì dùng `query "SHOW SCHEMAS FROM iceberg"`, hoặc xem tên file `artifacts/local/intelligence/*.json`. Model binary nằm ở volume `model_data`, dữ liệu ở các volumes MinIO/catalog và metadata dashboard ở PostgreSQL. `stop` giữ dữ liệu; không dùng `down -v` hoặc xóa volume để xử lý lỗi giao diện.
+Quên namespace thì dùng `query "SHOW SCHEMAS FROM iceberg"`, hoặc xem `artifacts/local/dashboard-provision.json` của lần provision gần nhất. Model binary nằm ở volume `model_data`, dữ liệu ở các volumes MinIO/catalog và metadata dashboard ở PostgreSQL. `stop` giữ dữ liệu; không dùng `down -v` hoặc xóa volume để xử lý lỗi giao diện.
 
 ## Thu dữ liệu thật và vận hành
 
@@ -148,7 +146,7 @@ Gold dùng mean nguồn `/hours`, không bình quân raw timestamp 5 phút vì k
 | Java APT không tìm thấy 17.0.20.1 | Checkout cũ; main đã sửa sang 17.0.21.1 trong PR #4. [Bằng chứng](../artifacts/reports/java-runtime-build-recovery.md) |
 | Superset 422 nói thiếu daily dù Trino đọc được | Kiểm quyền metadata `system.metadata.table_comments`; sau cập nhật rule, restart riêng Trino và chờ healthy. [Bằng chứng](../artifacts/reports/superset-metadata-permission-recovery.md) |
 | `pull access denied for air-quality-runtime` | Compose có thể chuyển sang build local; đọc lỗi ERROR cuối Dockerfile, không kết luận từ dòng pull đầu |
-| Mở nhầm giao diện cũ | Dùng URL CLI in và `dashboard --namespace ...`; `--style basic` mới tạo giao diện cơ bản |
+| Vẫn mở Environmental Intelligence | Chạy lại dashboard live rồi mở URL `air-quality-hanoi/`; bản dư được backup và bỏ |
 | File state mất | Chạy lại lệnh dashboard cùng namespace; tên ổn định giúp khôi phục ID trên Superset |
 
 ## Kiểm tra code và tài liệu
@@ -160,7 +158,7 @@ Gold dùng mean nguồn `/hours`, không bình quân raw timestamp 5 phút vì k
 
 Unit/API giả lập không thay bằng chứng runtime. Tính tái lập ở đây là chạy cùng quy trình trên dữ liệu của namespace đã chọn, không cam kết số đo nguồn, metric RF hoặc tốc độ bằng lần nghiệm thu cũ.
 
-- [Environmental Intelligence](../dashboards/intelligence/README.md) · [Demo macOS và bằng chứng lịch sử](demo.md)
+- [Lịch sử giao diện Intelligence](../dashboards/intelligence/README.md) · [Demo macOS và bằng chứng lịch sử](demo.md)
 - [Labs](../labs/README.md) · [ML](../labs/06-forecasting.md) · [Bảo mật local](security.md)
 - [Context hiện tại](IMPLEMENTATION_CONTEXT.md) · [Kế hoạch](../IMPLEMENTATION_PLAN.md) · [Nhật ký](AGENT_WORK_LOG.md)
 - [Chỉ mục báo cáo](../artifacts/README.md) · [Code walkthrough](code-walkthrough.md) · [Goal prompt](../GOAL_PROMPT.md)

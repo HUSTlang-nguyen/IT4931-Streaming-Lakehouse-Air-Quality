@@ -15,7 +15,7 @@ pytest.importorskip("pyspark")
 from pyspark.sql import functions as F
 from pyspark.sql.types import IntegerType, LongType, StringType, StructField, StructType
 
-from air_quality.config.settings import SENSORS
+from air_quality.config.settings import LEGACY_SENSORS, SENSORS, Sensor
 from air_quality.contracts.events import iso_utc, make_event, utc_datetime
 from air_quality.processing.session import ensure_bucket, spark_session
 from air_quality.processing.tables import process_events
@@ -35,14 +35,14 @@ def spark():
     session.stop()
 
 
-def event(hour: int, value: float | None, observation: int = 0) -> dict:
+def event(hour: int, value: float | None, observation: int = 0, *, sensor: Sensor = SENSORS[0]) -> dict:
     """Synthetic giờ nguồn với provenance replay; không phải phép đo live."""
     end = START + timedelta(hours=hour)
     raw = {"value": value, "parameter": {"name": "pm25", "units": "µg/m³"},
            "period": {"interval": "01:00:00", "datetimeFrom": {"utc": iso_utc(end - timedelta(hours=1))},
                       "datetimeTo": {"utc": iso_utc(end)}}, "flagInfo": {"hasFlags": False},
            "coverage": {"observedCount": 12}}
-    return make_event(SENSORS[0], "hours", raw, {"provider": {"name": "synthetic fixture"}},
+    return make_event(sensor, "hours", raw, {"provider": {"name": "synthetic fixture"}},
                       f"fixture-{hour}-{observation}", 1, 0, START + timedelta(days=1, minutes=observation),
                       "replay", START - timedelta(hours=1), START + timedelta(days=1))
 
@@ -69,18 +69,32 @@ def test_duplicate_correction_and_old_observation(spark):
     process_events(frame(spark, [original]), namespace)
     silver = spark.table(f"lake.{namespace}.silver").collect()
     assert len(silver) == 1 and silver[0].value == 25
-    assert spark.table(f"lake.{namespace}.hourly").filter("sensor_id=13502154").first().value == 25
+    assert spark.table(f"lake.{namespace}.hourly").filter(F.col("sensor_id") == SENSORS[0].sensor_id).first().value == 25
+
+
+def test_station_replacement_preserves_legacy_gold_without_relabelling(spark):
+    namespace = "replay_test_" + uuid4().hex[:10]
+    legacy = LEGACY_SENSORS[0]
+    old = event(1, 19, sensor=legacy)
+    process_events(frame(spark, [old, event(1, 31)]), namespace)
+    rows = {r.sensor_id: r for r in spark.table(f"lake.{namespace}.hourly").collect()}
+    assert rows[legacy.sensor_id].station_name == 'ĐHBK' and rows[legacy.sensor_id].value == 19
+    assert rows[SENSORS[0].sensor_id].station_name == 'Lưu Quang Vũ' and rows[SENSORS[0].sensor_id].value == 31
+    assert LEGACY_SENSORS[1].sensor_id not in rows
+    process_events(frame(spark, [event(2, 32)]), namespace)
+    historic = spark.table(f"lake.{namespace}.hourly").filter(F.col('sensor_id') == legacy.sensor_id).orderBy('period_end').first()
+    assert historic.station_name == 'ĐHBK' and historic.value == 19
 
 
 def test_late_data_fills_gap_and_refreshes_daily(spark):
     namespace = "replay_test_" + uuid4().hex[:10]
     process_events(frame(spark, [event(1, 10), event(3, 30)]), namespace)
-    before = spark.table(f"lake.{namespace}.hourly").filter("sensor_id=13502154").orderBy("period_end").collect()
+    before = spark.table(f"lake.{namespace}.hourly").filter(F.col("sensor_id") == SENSORS[0].sensor_id).orderBy("period_end").collect()
     assert len(before) == 3 and before[1].value is None and not before[1].has_data
     process_events(frame(spark, [event(2, 50, observation=10)]), namespace)
-    after = spark.table(f"lake.{namespace}.hourly").filter("sensor_id=13502154").orderBy("period_end").collect()
+    after = spark.table(f"lake.{namespace}.hourly").filter(F.col("sensor_id") == SENSORS[0].sensor_id).orderBy("period_end").collect()
     assert [row.value for row in after] == [10, 50, 30]
-    daily = spark.table(f"lake.{namespace}.daily").filter("sensor_id=13502154").first()
+    daily = spark.table(f"lake.{namespace}.daily").filter(F.col("sensor_id") == SENSORS[0].sensor_id).first()
     assert daily.valid_hours == 3 and daily.mean_value == 30
 
 
@@ -90,7 +104,7 @@ def test_invalid_correction_removes_previous_gold_value(spark):
     process_events(frame(spark, [event(1, -1, observation=1)]), namespace)
     silver = spark.table(f"lake.{namespace}.silver").first()
     assert silver.value == -1 and "invalid_value" in silver.quality_flags
-    gold = spark.table(f"lake.{namespace}.hourly").filter("sensor_id=13502154").first()
+    gold = spark.table(f"lake.{namespace}.hourly").filter(F.col("sensor_id") == SENSORS[0].sensor_id).first()
     assert gold.value is None and not gold.has_data
 
 

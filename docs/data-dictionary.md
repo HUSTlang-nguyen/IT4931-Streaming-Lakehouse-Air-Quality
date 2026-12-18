@@ -1,5 +1,7 @@
 # Data dictionary thực thi
 
+> Cập nhật 18/12/2026: registry thu mới dùng Lưu Quang Vũ + Công viên Nhân Chính; ĐHBK chỉ còn trong lịch sử. Các kết quả thực nghiệm cũ giữ tên trạm gốc. Xem [chuyển trạm](station-migration.md).
+
 ## Registry
 
 | Trạm | location_id | PM2.5 | PM10 |

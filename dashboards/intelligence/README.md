@@ -1,18 +1,12 @@
-# Environmental Intelligence — dashboard tái lập theo namespace
+# Environmental Intelligence — giao diện đã ngừng dùng
 
-Layout và CSS giữ phong cách dashboard nhóm đã kiểm tra trên Mac. Logic hiện ở [src/air_quality/intelligence.py](../../src/air_quality/intelligence.py); [scripts/intelligence.py](../../scripts/intelligence.py) chỉ gọi lại CLI. Mỗi namespace có dashboard/chart/dataset riêng, tìm theo tên trên Superset để chạy lại không phụ thuộc file ID local.
+Từ 18/12/2026, chỉ dùng **Chất lượng không khí Hà Nội**, URL `http://localhost:18088/superset/dashboard/air-quality-hanoi/`.
 
-## Dùng dữ liệu đang có
+`python -m air_quality.cli dashboard --namespace live` cập nhật dashboard cũ và sao lưu rồi bỏ bản Intelligence live nếu còn. Wrapper `scripts/intelligence.py` và alias `--style intelligence` cũng chuyển về bản cũ.
 
-Superset, Trino, MinIO và catalog cần đang chạy. Từ Git root trên Windows:
+Code renderer/CSS và kiểm thử Intelligence giữ để đối chiếu lịch sử, không còn là đường chạy CLI. Hướng dẫn hiện hành: [tái lập](../../docs/reproducibility.md), [chuyển trạm](../../docs/station-migration.md), [Lab 05](../../labs/05-dashboard.md).
 
-```powershell
-.venv/Scripts/python.exe -m air_quality.cli dashboard --namespace live
-```
-
-URL live: http://localhost:18088/superset/dashboard/hanoi-environmental-intelligence-live/
-
-Replay: thay live bằng namespace đã tạo, ví dụ `replay_demo_<run>`; dùng URL CLI in ra. Cùng namespace thì cập nhật dashboard, khác namespace thì tạo dashboard riêng. Giao diện cơ bản cũ còn ở `dashboard --style basic --namespace live`. Dashboard Mac cũ ở slug không có hậu tố namespace được giữ riêng.
+Các ghi chú dưới đây mô tả bản lịch sử, không dùng để chạy giao diện hiện tại.
 
 ## Dữ liệu và điều kiện
 

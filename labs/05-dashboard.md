@@ -4,10 +4,10 @@
 
 Có stack và Gold từ Lab03/04. Không cần viết frontend riêng; cấu hình dashboard được provision bằng Python API và export native YAML.
 
-Lab này giữ cấu hình dashboard cơ bản để học export/import. Giao diện Environmental Intelligence hiện là mặc định của `dashboard`; quy trình live/replay máy mới và state theo namespace nằm trong [hướng dẫn tái lập](../docs/reproducibility.md).
+Dashboard Chất lượng không khí Hà Nội là giao diện duy nhất hiện dùng; cấu hình nguồn ở dashboard.py, có export/import. Quy trình live/replay máy mới nằm trong [hướng dẫn tái lập](../docs/reproducibility.md).
 
 ```powershell
-.venv/Scripts/python.exe -m air_quality.cli dashboard --style basic --namespace live
+.venv/Scripts/python.exe -m air_quality.cli dashboard --namespace live
 ```
 
 Mở `http://localhost:18088/superset/dashboard/air-quality-hanoi/`. Username/password ở `.env` cục bộ: SUPERSET_ADMIN_USERNAME/SUPERSET_ADMIN_PASSWORD; không đưa lên slide, log hoặc Git. [dashboard.py](../src/air_quality/dashboard.py) chỉ gửi admin secret tới localhost đã chọn, giữ JWT/CSRF trong session và không log chúng.

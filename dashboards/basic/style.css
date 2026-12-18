@@ -1,0 +1,22 @@
+/* Font hệ thống có đủ dấu tiếng Việt; giữ layout Superset co giãn theo màn hình. */
+.dashboard-content {
+  background: #eef4f7;
+  font-family: "Segoe UI", "Arial", sans-serif;
+  padding: 16px;
+}
+.dashboard-content .dashboard-component-chart-holder {
+  background: #fff;
+  border: 1px solid #d9e5ec;
+  border-top: 3px solid #009b90;
+  border-radius: 10px;
+}
+.dashboard-content .chart-header {
+  color: #15384b;
+  padding: 12px 12px 4px;
+}
+.dashboard-content .dashboard-markdown {
+  color: #24475a;
+  line-height: 1.6;
+  padding: 12px 20px;
+}
+.dashboard-content .dashboard-markdown h3 { color: #086b70; margin: 0 0 8px; }

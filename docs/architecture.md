@@ -1,5 +1,7 @@
 # Kiến trúc đã triển khai
 
+> Cập nhật 18/12/2026: registry thu mới dùng Lưu Quang Vũ + Công viên Nhân Chính; ĐHBK chỉ còn trong lịch sử. Các kết quả thực nghiệm cũ giữ tên trạm gốc. Xem [chuyển trạm](station-migration.md).
+
 OpenAQ v3 → Python Collector → Kafka → Spark Structured Streaming → Iceberg Bronze/Silver/Gold trên MinIO → Trino → Superset. Spark MLlib đọc Gold snapshot và ghi predictions/metrics vào cùng catalog.
 
 ## Thành phần và lưu bền vững

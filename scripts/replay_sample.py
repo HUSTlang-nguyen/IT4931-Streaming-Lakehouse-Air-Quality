@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from air_quality.collector.publisher import KafkaPublisher
 from air_quality.collector.service import replay_archives
-from air_quality.config.settings import SENSORS
+from air_quality.config.settings import KNOWN_SENSORS
 from air_quality.contracts.events import make_event, utc_datetime
 from air_quality.operations import ROOT, run_spark_job
 
@@ -16,7 +16,7 @@ def main() -> None:
     topic, namespace = 'air-quality.replay.sample.' + run, 'replay_sample_' + run
     events = []
     for sample in json.loads((ROOT / 'tests/fixtures/openaq-hourly-sample.json').read_text())['samples']:
-        sensor = next(s for s in SENSORS if s.sensor_id == sample['sensor_id'])
+        sensor = next(s for s in KNOWN_SENSORS if s.sensor_id == sample['sensor_id'])
         raw = sample['row']
         period = raw['period']
         events.append(make_event(sensor, 'hours', raw, {'provider': sample['provider']}, 'public-sample',

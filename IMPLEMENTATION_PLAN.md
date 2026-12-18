@@ -86,7 +86,14 @@ Chỉ hoàn thành Goal khi P1–P6 có bằng chứng. Thiếu key/API, semanti
 - [x] KPI theo dữ liệu hợp lệ, availability notice, title override, marker plugin và kiểm browser tăng cường; 43 unit pass và query read-only thật đạt. [Bằng chứng](artifacts/reports/dashboard-station-audit.md).
 - [ ] Người dùng tạo lại dashboard và kiểm ảnh bản sửa; không chạy lại pipeline thay người dùng.
 
-## Nghiệm thu Kappa trên Mac · 16/12/2026
+## Thay trạm và giữ dashboard cũ — 18/12/2026
+
+- [x] Người dùng đồng ý thay: kiểm metadata/coverage Lưu Quang Vũ, đổi registry active, giữ ĐHBK trong lịch sử/replay/Gold/analytics; thêm guard model theo registry. [Chuyển trạm](docs/station-migration.md).
+- [x] Chỉ một giao diện trong CLI/wrapper; giữ ID1/chart1–6, polish font/card/tiêu đề/marker/nhãn và banner thiếu số đo. Backup native rồi bỏ đúng Intelligence live ID2; API list chỉ còn ID1, Chrome render không có error alerts. [Bằng chứng](artifacts/reports/basic-dashboard-migration.json).
+- [x] README vẫn hai lệnh, sửa URL; đồng bộ hướng dẫn, kiểm 45 unit và cấu trúc repository. Giữ export local người dùng ngoài commit.
+- [ ] Người dùng thu lịch sử trạm mới/process/train và chạy Spark regression khi sẵn sàng; chưa có bằng chứng runtime cho pipeline/ML registry mới.
+
+## Nghiệm thu Kappa trên Mac · 16/12/2026 (lịch sử)
 
 - [x] Spark ARM64, Redis, stateful windows, checkpoint và replay. Xem artifacts/reports/redis-streaming.md.
 - [x] Spark nâng cao, ML rehearsal và bảy benchmark. Xem artifacts/reports/spark-skills.md và scalability-benchmark.md.

@@ -210,7 +210,7 @@ def test_display_titles_override_internal_names_and_single_points_are_visible(cl
     assert internal == 'Trạm quan trắc — live · Intelligence'
 
 
-def test_cli_default_intelligence_and_explicit_basic(monkeypatch, capsys):
+def test_cli_uses_one_dashboard_even_with_legacy_style_alias(monkeypatch, capsys):
     calls = []
     monkeypatch.setattr(intelligence, 'provision_intelligence', lambda env_file, namespace: calls.append(('intelligence', namespace)) or {})
     from air_quality import dashboard
@@ -218,4 +218,5 @@ def test_cli_default_intelligence_and_explicit_basic(monkeypatch, capsys):
     monkeypatch.setenv('AQ_DASHBOARD_NAMESPACE', 'replay_env')
     assert cli.main(['dashboard']) == 0
     assert cli.main(['dashboard', '--style', 'basic', '--namespace', 'live']) == 0
-    assert calls == [('intelligence', 'replay_env'), ('basic', 'live')]
+    assert cli.main(['dashboard', '--style', 'intelligence', '--namespace', 'live']) == 0
+    assert calls == [('basic', 'replay_env'), ('basic', 'live'), ('basic', 'live')]

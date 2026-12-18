@@ -1,0 +1,60 @@
+{
+  "checked_at": "2026-12-18T08:17:32.937795+00:00",
+  "base_commit": "3f22e70",
+  "dashboards": [
+    {
+      "id": 1,
+      "title": "Chất lượng không khí Hà Nội",
+      "slug": "air-quality-hanoi"
+    }
+  ],
+  "chart_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "gold_sensor_counts": [
+    [
+      13502151,
+      "Công viên Nhân Chính",
+      168,
+      168
+    ],
+    [
+      13502152,
+      "ĐHBK",
+      168,
+      0
+    ],
+    [
+      13502153,
+      "Công viên Nhân Chính",
+      168,
+      168
+    ],
+    [
+      13502154,
+      "ĐHBK",
+      168,
+      0
+    ]
+  ],
+  "native_export_dir": "artifacts/local/basic-final/export",
+  "retired_backup": "artifacts/local/retired-intelligence-20261218T081132681318Z",
+  "ingest_or_spark_started": false,
+  "scope": "Live Superset API update and read-only Trino verification; no new station ingestion, Gold refresh or training",
+  "application_source_sha256": "7ab83ed2cb9f30466401f785b57fdf36f1032aa0bb071d1eb2e946e241c2c5c9",
+  "offline_verification": {
+    "unit_tests_passed": 45,
+    "syntax_links_secrets_diff": "pass",
+    "spark_integration": "not run in this change"
+  },
+  "browser_observation": {
+    "method": "Chrome via CUA",
+    "observed": "Two line charts and four data tables rendered; no error alerts; missing-station notice visible",
+    "provisioned_chart_count": 6
+  }
+}

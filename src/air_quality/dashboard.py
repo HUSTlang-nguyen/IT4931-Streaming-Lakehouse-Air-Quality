@@ -10,6 +10,7 @@ import os
 import io
 import zipfile
 import re
+from datetime import datetime, timezone
 from uuid import UUID
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -18,6 +19,7 @@ import httpx
 from dotenv import load_dotenv
 
 from air_quality.operations import ROOT
+from air_quality.config.settings import KNOWN_SENSORS, SENSORS
 
 
 class SupersetClient:
@@ -75,7 +77,7 @@ def sql_metric(expression: str, label: str) -> dict:
             "hasCustomLabel": True, "optionName": label}
 
 
-def dashboard_spec() -> dict:
+def dashboard_spec(*, active_only: bool = True) -> dict:
     """Cấu hình source độc lập IDs, format giờ Việt Nam ngay trong SQL.
 
     local_time là nhãn chuỗi sắp xếp ISO: không phụ thuộc timezone browser hoặc
@@ -101,15 +103,24 @@ def dashboard_spec() -> dict:
     operational_sql = """SELECT *, format_datetime(target_time AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Ho_Chi_Minh',
         'yyyy-MM-dd HH:mm') AS target_local, format_datetime(issued_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Ho_Chi_Minh',
         'yyyy-MM-dd HH:mm:ss') AS issued_local FROM iceberg.live.forecast_actual"""
+    # Lọc ở dataset, không xóa lịch sử khỏi lakehouse. Replay cũ vẫn đọc ĐHBK.
+    ids = ", ".join(str(s.sensor_id) for s in (SENSORS if active_only else KNOWN_SENSORS))
+    hourly_sql += f" WHERE sensor_id IN ({ids})"
+    freshness_sql += f" WHERE sensor_id IN ({ids})"
+    forecast_sql += f" AND h.sensor_id IN ({ids})"
+    operational_sql += f" WHERE sensor_id IN ({ids})"
     return {
         "title": "Chất lượng không khí Hà Nội", "slug": "air-quality-hanoi",
         "datasets": {
             "hourly_local": {"table_name": "hourly_local", "schema": "live", "sql": hourly_sql},
-            "daily": {"table_name": "daily", "schema": "live"},
+            "daily": {"table_name": "daily", "schema": "live", "sql": f"SELECT * FROM iceberg.live.daily WHERE sensor_id IN ({ids})"},
             "freshness_status": {"table_name": "freshness_status", "schema": "live", "sql": freshness_sql},
             "forecast_comparison": {"table_name": "forecast_comparison", "schema": "live", "sql": forecast_sql},
             "operational_forecasts": {"table_name": "operational_forecasts", "schema": "live", "sql": operational_sql},
-            "model_metrics": {"table_name": "model_metrics", "schema": "live"},
+            "model_metrics": {"table_name": "model_metrics", "schema": "live", "sql": f"""SELECT * FROM iceberg.live.model_metrics
+                WHERE sensor_id IN ({ids}) AND model_version IN (
+                SELECT model_version FROM iceberg.live.forecast_actual WHERE mode='backtest'
+                AND issued_at=(SELECT max(issued_at) FROM iceberg.live.forecast_actual WHERE mode='backtest'))"""},
         },
         "charts": [
             {"name": "AQ • PM2.5 theo giờ Việt Nam", "dataset": "hourly_local", "type": "echarts_timeseries_line", "parameter": "pm25"},
@@ -137,15 +148,18 @@ def form_data(chart: dict, dataset_id: int) -> dict:
                                     "Giờ có dữ liệu": {"d3NumberFormat": ",.0f"}, "Giờ trong cửa sổ": {"d3NumberFormat": ",.0f"},
                                     "Độ phủ (%)": {"d3NumberFormat": ".1f"},
                                     **{name: {"d3NumberFormat": ",.2f"} for name in
-                                       ["mae", "rmse", "predicted_value", "baseline_value", "actual_value", "error"]},
+                                       ["mae", "rmse", "predicted_value", "baseline_value", "actual_value", "error",
+                                        "input_rows_per_second", "processed_rows_per_second"]},
+                                    **{name: {"d3NumberFormat": ",.0f"} for name in
+                                       ["batch_duration_ms", "state_rows_total", "kafka_backlog"]},
                                     "n": {"d3NumberFormat": ",.0f"}}}
     if chart.get("parameter") or chart.get("forecast"):
         form.update({"x_axis": "local_time", "groupby": ["station_name"],
                      "time_range": 'DATEADD(DATETIME("now"), -7, day) : DATETIME("now")', "granularity_sqla": "period_end",
                      "metrics": [sql_metric("AVG(value)", "µg/m³")], "time_grain_sqla": None,
                      "show_legend": True, "rich_tooltip": True, "legendType": "scroll", "seriesType": "line",
-                     "show_markers": False, "connect_nulls": False, "x_axis_sort_asc": True,
-                     "x_axis_title": "Giờ Việt Nam (UTC+7)", "y_axis_title": "µg/m³",
+                     "markerEnabled": True, "markerSize": 4, "connect_nulls": False, "x_axis_sort_asc": True,
+                     "x_axis_title": "", "y_axis_title": "",
                      "adhoc_filters": []})
         if chart.get("parameter"):
             form["adhoc_filters"] = [{"expressionType": "SIMPLE", "subject": "parameter_name", "operator": "==",
@@ -252,14 +266,41 @@ def chart_uuids(client: SupersetClient, chart_ids: list[int]) -> dict[int, str]:
     return result
 
 
-def provision(env_file: Path, namespace: str | None = None) -> dict:
+def retire_intelligence(client: SupersetClient, retained_id: int, backup_root: Path) -> dict | None:
+    """Bỏ đúng dashboard live đã ngừng dùng sau khi export; giữ charts/datasets.
+
+    Backup lỗi hoặc ID/title khác thì dừng, không xóa dashboard khác của người dùng.
+    Thư mục backup chứa ZIP/YAML local; không đưa vào Git.
+    """
+    retired = client.find("dashboard", "slug", "hanoi-environmental-intelligence-live")
+    if retired is None:
+        return None
+    if retired["id"] == retained_id or retired["dashboard_title"] != "Hanoi Air Quality — Environmental Intelligence — live":
+        raise ValueError("Dashboard cần bỏ không khớp; chưa xóa")
+    backup = backup_root / ("retired-intelligence-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ"))
+    files = export_native(client, retired["id"], backup / "export")
+    if not files or not (backup / "dashboard-native.zip").is_file():
+        raise ValueError("Chưa có backup dashboard; chưa xóa")
+    client.request("DELETE", f"/api/v1/dashboard/{retired['id']}")
+    if client.find("dashboard", "slug", retired["slug"]) is not None:
+        raise RuntimeError("Dashboard đã yêu cầu bỏ vẫn còn tồn tại")
+    return {"dashboard_id": retired["id"], "backup": str(backup)}
+
+
+def provision(env_file: Path, namespace: str | None = None, *, output_dir: Path | None = None) -> dict:
     """Tạo/update database→datasets→charts→layout; export spec không chứa credentials."""
-    spec = dashboard_spec()
     from air_quality.operations import query_trino
     namespace = namespace or os.getenv("AQ_DASHBOARD_NAMESPACE", "live")
     if not re.fullmatch(r"live|replay_[a-z0-9_]{1,33}", namespace):
         raise ValueError("Expected live or replay namespace")
+    spec = dashboard_spec(active_only=namespace == "live")
     tables = {row[0] for row in query_trino(f"SHOW TABLES FROM iceberg.{namespace}")["data"]}
+    missing_stations: list[str] = []
+    if namespace == "live":
+        counts = {int(row[0]): int(row[1]) for row in query_trino(
+            "SELECT sensor_id,count(value) FROM iceberg.live.hourly GROUP BY sensor_id")["data"]}
+        missing_stations = [name for name in dict.fromkeys(s.station_name for s in SENSORS)
+                            if not any(counts.get(s.sensor_id, 0) for s in SENSORS if s.station_name == name)]
     if "ops_metrics" in tables:
         spec["datasets"]["health"] = {"table_name": "pipeline_health", "schema": "live",
             "sql": (ROOT / "sql/pipeline-health.sql").read_text()}
@@ -305,7 +346,11 @@ def provision(env_file: Path, namespace: str | None = None) -> dict:
                       "algorithm": "Phương pháp", "n": "Số mẫu test", "mae": "MAE (µg/m³)", "rmse": "RMSE (µg/m³)",
                       "model_version": "Phiên bản model", "issued_local": "Phát hành (giờ VN)", "target_local": "Giờ dự báo (VN)",
                       "predicted_value": "RF (µg/m³)", "baseline_value": "Persistence (µg/m³)",
-                      "actual_value": "Thực tế (µg/m³)", "error": "Sai số RF (µg/m³)"}
+                      "actual_value": "Thực tế (µg/m³)", "error": "Sai số RF (µg/m³)",
+                      "observed_at": "Ghi nhận (UTC)", "query_name": "Luồng xử lý",
+                      "input_rows_per_second": "Đầu vào (hàng/s)", "processed_rows_per_second": "Xử lý (hàng/s)",
+                      "batch_duration_ms": "Thời gian batch (ms)", "state_rows_total": "Số hàng state",
+                      "kafka_backlog": "Kafka backlog (offset)"}
             detail = client.request("GET", f"/api/v1/dataset/{dataset['id']}")["result"]
             columns = [{"id": col["id"], "column_name": col["column_name"],
                         "verbose_name": labels.get(col["column_name"], col.get("verbose_name")),
@@ -334,8 +379,17 @@ def provision(env_file: Path, namespace: str | None = None) -> dict:
         layout: dict = {"DASHBOARD_VERSION_KEY": "v2", "ROOT_ID": {"id": "ROOT_ID", "type": "ROOT", "children": ["GRID_ID"]},
                         "GRID_ID": {"id": "GRID_ID", "type": "GRID", "children": ["SOURCE-NOTE"], "parents": ["ROOT_ID"]},
                         "HEADER_ID": {"id": "HEADER_ID", "type": "HEADER", "meta": {"text": spec["title"]}}}
+        stations = " · ".join(dict.fromkeys(s.station_name for s in SENSORS))
+        source_note = (f"### {stations}\n\n"
+                       "PM2.5 / PM10 · µg/m³ · Giờ Việt Nam (UTC+7)\n\n"
+                       "Nguồn: OpenAQ / Hanoi Air Quality Monitoring Network. Biểu đồ hiển thị 7 ngày gần nhất; "
+                       "các bảng thống kê toàn kỳ đã thu. Khoảng trống là giờ thiếu hoặc không hợp lệ; ngày hiện tại có thể chưa đủ 24 giờ.")
+        if missing_stations:
+            source_note += "\n\n**Chưa có số đo hợp lệ trong kỳ đã xử lý: " + ", ".join(missing_stations) + ".** Cần thu và xử lý dữ liệu trạm mới."
+        if namespace != "live":
+            source_note = f"### Replay · {namespace}\n\nDữ liệu kiểm thử, không phải quan trắc trực tiếp. Giờ Việt Nam (UTC+7). Khoảng trống giữ nguyên."
         layout["SOURCE-NOTE"] = {"id": "SOURCE-NOTE", "type": "MARKDOWN", "children": [], "parents": ["ROOT_ID", "GRID_ID"],
-                                 "meta": {"width": 12, "height": 15, "code": "**ĐHBK · Công viên Nhân Chính** — Nguồn: OpenAQ / Hanoi AQ Monitoring Network. Đơn vị µg/m³, giờ VN (UTC+7). Biểu đồ 7 ngày tới hiện tại; khoảng trống là thiếu dữ liệu. Ngày hiện tại chưa đủ 24 giờ. **Backtest** là đánh giá hồi cứu trên snapshot, không phải dự báo đã phát hành trong quá khứ; bảng **Dự báo đã phát hành** ghi operational. RF chưa thắng persistence nhất quán, xem MAE/RMSE trên cùng mẫu test.", "background": "BACKGROUND_TRANSPARENT"}}
+                                 "meta": {"width": 12, "height": 23 if missing_stations else 18, "code": source_note, "background": "BACKGROUND_TRANSPARENT"}}
         for index, chart_id in enumerate(chart_ids):
             row_id = f"ROW-{index // 2}" if index < 4 else f"ROW-FULL-{index}"
             chart_key = f"CHART-{chart_id}"
@@ -346,18 +400,25 @@ def provision(env_file: Path, namespace: str | None = None) -> dict:
             layout[row_id]["children"].append(chart_key)
             layout[chart_key] = {"id": chart_key, "type": "CHART", "children": [], "parents": ["ROOT_ID", "GRID_ID", row_id],
                                  "meta": {"chartId": chart_id, "width": 6 if index < 4 else 12, "height": 55,
-                                          "sliceName": spec["charts"][index]["name"], "uuid": identities[chart_id]}}
+                                          "sliceName": spec["charts"][index]["name"],
+                                          "sliceNameOverride": spec["charts"][index]["name"].split("AQ • ")[-1] +
+                                              (" (µg/m³)" if spec["charts"][index].get("parameter") else ""),
+                                          "uuid": identities[chart_id]}}
+        if "model_metrics" in dataset_ids:
+            layout["GRID_ID"]["children"].append("MODEL-NOTE")
+            layout["MODEL-NOTE"] = {"id": "MODEL-NOTE", "type": "MARKDOWN", "children": [], "parents": ["ROOT_ID", "GRID_ID"],
+                "meta": {"width": 12, "height": 22, "code": "**Đọc kết quả dự báo:** Backtest là đánh giá hồi cứu; dự báo đã phát hành được liệt kê riêng. RF và persistence được so trên cùng mẫu test. Đổi trạm cần thu đủ lịch sử và train lại; không dùng model ĐHBK cho Lưu Quang Vũ.", "background": "BACKGROUND_TRANSPARENT"}}
         client.request("PUT", f"/api/v1/dashboard/{dashboard_id}", json={"position_json": json.dumps(layout),
+                       "css": (ROOT / "dashboards/basic/style.css").read_text(encoding="utf-8"),
                        "json_metadata": json.dumps({"refresh_frequency": 60, "color_scheme": "supersetColors"})})
-        if namespace != "live":
-            layout["SOURCE-NOTE"]["meta"]["code"] = f"**Replay · {namespace}** — Dữ liệu kiểm thử, không phải quan trắc trực tiếp."
-            client.request("PUT", f"/api/v1/dashboard/{dashboard_id}", json={"position_json": json.dumps(layout)})
-        output = ROOT / "dashboards" if namespace == "live" else ROOT / "artifacts/local" / namespace
+        output = output_dir or (ROOT / "dashboards" if namespace == "live" else ROOT / "artifacts/local" / namespace)
         output.mkdir(parents=True, exist_ok=True)
         exported = export_native(client, dashboard_id, output / "export")
         (output / "air-quality-spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         result = {"dashboard_id": dashboard_id, "chart_ids": chart_ids, "dataset_ids": dataset_ids,
                   "url": f"http://localhost:18088/superset/dashboard/{spec['slug']}/", "native_export_files": exported}
+        if namespace == "live":
+            result["retired_dashboard"] = retire_intelligence(client, dashboard_id, ROOT / "artifacts/local")
         (ROOT / "artifacts/local/dashboard-provision.json").write_text(json.dumps(result, indent=2) + "\n")
         return result
     finally:
