@@ -303,3 +303,10 @@ PR #2 đã merge. Tạo branch local và khung final-report, course-requirements
 
 - Nhánh `feat/architecture-comments-report` từ `f8e9956`. Đưa báo cáo PDF 10 trang và PDF thuyết trình mở rộng 23 slide vào `docs/bao-ve/`, liên kết từ README. Gộp comment kiến trúc và hướng dẫn đã cập nhật trong commit được yêu cầu. Giữ bản thảo `projects/` ngoài commit vì worktree `main` đang chuẩn bị thay đổi riêng.
 - Chạy 45 unit test và mở thông tin hai PDF để kiểm số trang/kích thước. Dùng bộ kiểm tra repo trên các file tracked/staged do bản thảo `projects/` untracked có liên kết tương đối cũ.
+
+## STEP-040 — 27/12/2026 — Triển khai Kubernetes một node trên Windows
+
+- Nhánh `feat/architecture-comments-report`, nền `a64e91d`. Thêm manifest, script và hướng dẫn trong `infra/k8s/`. Cụm kind 0.31.0 dùng Kubernetes 1.35.0, kubeconfig riêng và PVC riêng. Dừng project Compose hiện có và đối chiếu các volume vẫn còn. Docker có 7,67 GiB RAM, node dùng khoảng 3,6 GiB tại lần đo sau khi khởi chạy. Ổ C còn khoảng 12 GiB.
+- Tách Job bootstrap sau khi dịch vụ lưu trữ sẵn sàng. Tăng bộ nhớ cho Job cấp quyền MinIO sau lỗi OOM. Sửa Kafka Service để probe khởi động tới được broker đã advertise và tạo sẵn topic `air-quality.live` để loại bỏ tranh chấp lúc Collector và Spark khởi động.
+- Chạy `deploy.py up` lại thành công. 9 Deployment Available, 2 Job Complete, 7 PVC Bound. Processor xử lý lô đầu 668 sự kiện OpenAQ, 0 bản ghi reject hoặc dead-letter. Trino ghi nhận 167 giá trị giờ mỗi sensor PM ở Nhân Chính và không có giá trị hợp lệ tại Lưu Quang Vũ trong kỳ đã thu. Kiểm Chrome trên cổng 18089 đạt 6/6 API dữ liệu biểu đồ HTTP 200, 0 lỗi hiển thị.
+- `kubectl rollout restart deployment/processor` thay Pod, giữ metadata checkpoint và 334 giá trị giờ. Truy vấn trùng khóa `(sensor_id, period_end)` trả 0. Chạy 45 unit test đạt, kiểm cú pháp, link, credential và diff. Đây là cụm demo local một node. Chưa thử phục hồi khi mất node hoặc chạy Spark phân tán.

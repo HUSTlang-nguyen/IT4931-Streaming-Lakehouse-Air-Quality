@@ -1,0 +1,159 @@
+# Keep one writer per live checkpoint. The collector keeps offsets and raw archives separately.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: collector
+  namespace: air-quality
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: "4Gi"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: processor
+  namespace: air-quality
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: "5Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collector
+  namespace: air-quality
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: collector
+  template:
+    metadata:
+      labels:
+        app: collector
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - name: collector
+          persistentVolumeClaim:
+            claimName: collector
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: collector
+          image: air-quality-runtime:k8s
+          command: [python, "-m", air_quality.cli, live]
+          env:
+            - name: AIR_QUALITY_INGEST_MODE
+              value: live
+            - name: AIR_QUALITY_TOPIC
+              value: air-quality.live
+            - name: AIR_QUALITY_STATE_DIR
+              value: /app/collector-state
+            - name: AIR_QUALITY_DATA_DIR
+              value: /app/data
+            - name: AIR_QUALITY_POLL_INTERVAL_SECONDS
+              value: "300"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: kafka:9092
+            - name: OPENAQ_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openaq
+                  key: OPENAQ_API_KEY
+          resources:
+            requests:
+              memory: "130Mi"
+              cpu: "200m"
+            limits:
+              memory: "450Mi"
+          readinessProbe:
+            exec:
+              command: [python, "-c", "import time; from pathlib import Path; p=Path('/app/data/reports/live-latest.json'); assert p.exists() and time.time()-p.stat().st_mtime<900"]
+            timeoutSeconds: 5
+            periodSeconds: 30
+          volumeMounts:
+            - name: collector
+              mountPath: /app/collector-state
+              subPath: state
+            - name: collector
+              mountPath: /app/data
+              subPath: data
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: processor
+  namespace: air-quality
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: processor
+  template:
+    metadata:
+      labels:
+        app: processor
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - name: processor
+          persistentVolumeClaim:
+            claimName: processor
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: processor
+          image: air-quality-runtime:k8s
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              # A new Pod must write its own readiness heartbeat.
+              rm -f /app/artifacts/local/processor-heartbeat.json
+              exec python -m air_quality.processing.jobs ingest --continuous
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: kafka:9092
+            - name: ICEBERG_CATALOG_URI
+              value: http://catalog:8181
+            - name: S3_ENDPOINT
+              value: http://minio:9000
+            - name: AWS_REGION
+              value: us-east-1
+            - name: REDIS_TTL_SECONDS
+              value: "172800"
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: MINIO_ROOT_USER
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: MINIO_ROOT_PASSWORD
+          resources:
+            requests:
+              memory: "1350Mi"
+              cpu: "850m"
+            limits:
+              memory: "2800Mi"
+              cpu: "2"
+          readinessProbe:
+            exec:
+              command: [python, "-c", "import json,time; from pathlib import Path; p=Path('/app/artifacts/local/processor-heartbeat.json'); assert p.exists() and time.time()-p.stat().st_mtime<120 and json.loads(p.read_text())['query_active']"]
+            timeoutSeconds: 5
+            periodSeconds: 30
+          volumeMounts:
+            - name: processor
+              mountPath: /app/checkpoints
+              subPath: checkpoints
+            - name: processor
+              mountPath: /app/artifacts
+              subPath: artifacts
