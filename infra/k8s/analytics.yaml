@@ -1,0 +1,176 @@
+# The kind port mapping exposes only Superset on the Windows loopback interface.
+apiVersion: v1
+kind: Service
+metadata:
+  name: trino
+  namespace: air-quality
+spec:
+  selector:
+    app: trino
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trino
+  namespace: air-quality
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: trino
+  template:
+    metadata:
+      labels:
+        app: trino
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - name: trino-config
+          configMap:
+            name: trino-config
+            items:
+              - key: access-control.properties
+                path: access-control.properties
+              - key: rules.json
+                path: rules.json
+              - key: config.properties
+                path: config.properties
+              - key: jvm.config
+                path: jvm.config
+              - key: iceberg.properties
+                path: catalog/iceberg.properties
+      containers:
+        - name: trino
+          image: trinodb/trino:476@sha256:00125e40d063bc4816d165482f6044872b18b56026fb959d3b28ce1f96ffbbee
+          env:
+            - name: TRINO_S3_USER
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: TRINO_S3_USER
+            - name: TRINO_S3_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: TRINO_S3_PASSWORD
+          resources:
+            requests:
+              memory: "1050Mi"
+              cpu: "350m"
+            limits:
+              memory: "1600Mi"
+          startupProbe:
+            httpGet:
+              path: /v1/info
+              port: 8080
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 90
+          readinessProbe:
+            exec:
+              command: [/usr/lib/trino/bin/health-check]
+            timeoutSeconds: 8
+            periodSeconds: 15
+          volumeMounts:
+            - name: trino-config
+              mountPath: /etc/trino/config.properties
+              subPath: config.properties
+              readOnly: true
+            - name: trino-config
+              mountPath: /etc/trino/access-control.properties
+              subPath: access-control.properties
+              readOnly: true
+            - name: trino-config
+              mountPath: /etc/trino/rules.json
+              subPath: rules.json
+              readOnly: true
+            - name: trino-config
+              mountPath: /etc/trino/jvm.config
+              subPath: jvm.config
+              readOnly: true
+            - name: trino-config
+              mountPath: /etc/trino/catalog
+              subPath: catalog
+              readOnly: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: superset
+  namespace: air-quality
+spec:
+  type: NodePort
+  selector:
+    app: superset
+  ports:
+    - port: 8088
+      targetPort: 8088
+      nodePort: 30088
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: superset
+  namespace: air-quality
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: superset
+  template:
+    metadata:
+      labels:
+        app: superset
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: superset
+          image: air-quality-superset:4.1.2
+          env:
+            - name: SUPERSET_CONFIG_PATH
+              value: /app/config/superset_config.py
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: superset-auth
+                  key: POSTGRES_PASSWORD
+            - name: SUPERSET_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: superset-auth
+                  key: SUPERSET_SECRET_KEY
+            - name: SUPERSET_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: superset-auth
+                  key: SUPERSET_ADMIN_PASSWORD
+            - name: SUPERSET_ADMIN_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: superset-auth
+                  key: SUPERSET_ADMIN_USERNAME
+          resources:
+            requests:
+              memory: "460Mi"
+              cpu: "250m"
+            limits:
+              memory: "1300Mi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8088
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 100
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8088
+            timeoutSeconds: 5

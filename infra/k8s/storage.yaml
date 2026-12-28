@@ -1,0 +1,431 @@
+# Single-instance services with their own PVCs. Recreate serializes updates.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis
+  namespace: air-quality
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: "2Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: air-quality
+spec:
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: air-quality
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - name: redis
+          persistentVolumeClaim:
+            claimName: redis
+      containers:
+        - name: redis
+          image: redis:7.4.7-alpine
+          resources:
+            requests:
+              memory: "48Mi"
+              cpu: "50m"
+            limits:
+              memory: "128Mi"
+          args: [redis-server, "--maxmemory", "64mb", "--maxmemory-policy", noeviction, "--appendonly", "yes"]
+          readinessProbe:
+            exec:
+              command: [redis-cli, ping]
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: redis
+              mountPath: /data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kafka
+  namespace: air-quality
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: "5Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+  namespace: air-quality
+spec:
+  # The startup admin client follows Kafka's advertised broker address through this Service.
+  publishNotReadyAddresses: true
+  selector:
+    app: kafka
+  ports:
+    - port: 9092
+      targetPort: 9092
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka
+  namespace: air-quality
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: kafka
+  template:
+    metadata:
+      labels:
+        app: kafka
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 1000
+      volumes:
+        - name: kafka
+          persistentVolumeClaim:
+            claimName: kafka
+      containers:
+        - name: kafka
+          image: apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "300m"
+            limits:
+              memory: "900Mi"
+          env:
+            - name: CLUSTER_ID
+              value: MkU3OEVBNTcwNTJENDM2Qk
+            - name: KAFKA_NODE_ID
+              value: "1"
+            - name: KAFKA_PROCESS_ROLES
+              value: "broker,controller"
+            - name: KAFKA_LISTENERS
+              value: "INTERNAL://:9092,CONTROLLER://:9093"
+            - name: KAFKA_ADVERTISED_LISTENERS
+              value: INTERNAL://kafka:9092
+            - name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+              value: "INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT"
+            - name: KAFKA_INTER_BROKER_LISTENER_NAME
+              value: INTERNAL
+            - name: KAFKA_CONTROLLER_LISTENER_NAMES
+              value: CONTROLLER
+            - name: KAFKA_CONTROLLER_QUORUM_VOTERS
+              value: "1@127.0.0.1:9093"
+            - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
+              value: "1"
+            - name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR
+              value: "1"
+            - name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR
+              value: "1"
+            - name: KAFKA_NUM_PARTITIONS
+              value: "2"
+            - name: KAFKA_LOG_DIRS
+              value: /var/lib/kafka/data
+            - name: KAFKA_LOG_RETENTION_HOURS
+              value: "720"
+            - name: KAFKA_HEAP_OPTS
+              value: "-Xms256m -Xmx512m"
+          startupProbe:
+            exec:
+              command: [/opt/kafka/bin/kafka-topics.sh, "--bootstrap-server", localhost:9092, "--list"]
+            timeoutSeconds: 15
+            periodSeconds: 15
+            failureThreshold: 20
+          readinessProbe:
+            tcpSocket:
+              port: 9092
+          volumeMounts:
+            - name: kafka
+              mountPath: /var/lib/kafka/data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: minio
+  namespace: air-quality
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: "8Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  namespace: air-quality
+spec:
+  selector:
+    app: minio
+  ports:
+    - port: 9000
+      targetPort: 9000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+  namespace: air-quality
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: minio
+  template:
+    metadata:
+      labels:
+        app: minio
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 10001
+      volumes:
+        - name: minio
+          persistentVolumeClaim:
+            claimName: minio
+      containers:
+        - name: minio
+          image: air-quality-minio:2025-10-15
+          resources:
+            requests:
+              memory: "160Mi"
+              cpu: "150m"
+            limits:
+              memory: "600Mi"
+          env:
+            - name: MINIO_BROWSER
+              value: "off"
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: MINIO_ROOT_USER
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: MINIO_ROOT_PASSWORD
+          startupProbe:
+            httpGet:
+              path: /minio/health/live
+              port: 9000
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 40
+          readinessProbe:
+            httpGet:
+              path: /minio/health/ready
+              port: 9000
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: minio
+              mountPath: /data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres
+  namespace: air-quality
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: "2Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: air-quality
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: air-quality
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - name: postgres
+          persistentVolumeClaim:
+            claimName: postgres
+      containers:
+        - name: postgres
+          image: postgres:16.9-bookworm@sha256:253815cf7579ffa05e1673d92e78d37273e61be0e4414e9a1449337d7925be94
+          resources:
+            requests:
+              memory: "120Mi"
+              cpu: "150m"
+            limits:
+              memory: "300Mi"
+          env:
+            - name: POSTGRES_USER
+              value: superset
+            - name: POSTGRES_DB
+              value: superset
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: superset-auth
+                  key: POSTGRES_PASSWORD
+          startupProbe:
+            exec:
+              command: [pg_isready, "-U", superset, "-d", superset]
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 40
+          readinessProbe:
+            exec:
+              command: [pg_isready, "-U", superset, "-d", superset]
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: postgres
+              mountPath: /var/lib/postgresql/data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: catalog
+  namespace: air-quality
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+  namespace: air-quality
+spec:
+  selector:
+    app: catalog
+  ports:
+    - port: 8181
+      targetPort: 8181
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: air-quality
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: catalog
+  template:
+    metadata:
+      labels:
+        app: catalog
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 1000
+      volumes:
+        - name: catalog
+          persistentVolumeClaim:
+            claimName: catalog
+      containers:
+        - name: catalog
+          image: tabulario/iceberg-rest:1.6.0@sha256:3b7d31bdfec626b68e97531c9778a1b9119659e456fe28545a49f6aa6a9ce472
+          resources:
+            requests:
+              memory: "220Mi"
+              cpu: "150m"
+            limits:
+              memory: "600Mi"
+          env:
+            - name: AWS_REGION
+              value: us-east-1
+            - name: CATALOG_WAREHOUSE
+              value: s3://warehouse/
+            - name: CATALOG_CATALOG__IMPL
+              value: org.apache.iceberg.jdbc.JdbcCatalog
+            - name: CATALOG_URI
+              value: "jdbc:sqlite:/catalog/catalog.db?journal_mode=WAL&busy_timeout=30000"
+            - name: CATALOG_IO__IMPL
+              value: org.apache.iceberg.aws.s3.S3FileIO
+            - name: CATALOG_S3_ENDPOINT
+              value: http://minio:9000
+            - name: CATALOG_S3_PATH__STYLE__ACCESS
+              value: "true"
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xms128m -Xmx384m"
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: MINIO_ROOT_USER
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: MINIO_ROOT_PASSWORD
+          startupProbe:
+            httpGet:
+              path: /v1/config
+              port: 8181
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 40
+          readinessProbe:
+            httpGet:
+              path: /v1/config
+              port: 8181
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: catalog
+              mountPath: /catalog

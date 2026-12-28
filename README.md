@@ -98,6 +98,7 @@ Collector cần API key trong `.env`. Khi muốn xem dashboard trên máy ít RA
 
 ## Tài liệu
 
+- [Khởi chạy trên Kubernetes bằng kind](infra/k8s/README.md)
 - [Cài đặt chi tiết, demo không key và xử lý lỗi](docs/reproducibility.md)
 - [Chuyển từ ĐHBK sang Lưu Quang Vũ](docs/station-migration.md)
 - [Kiến trúc hệ thống](docs/architecture.md)

@@ -1,0 +1,86 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-live-topic
+  namespace: air-quality
+spec:
+  backoffLimit: 4
+  activeDeadlineSeconds: 240
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: create-topic
+          image: apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed
+          command: [/opt/kafka/bin/kafka-topics.sh]
+          args: ["--bootstrap-server", "kafka:9092", "--create", "--if-not-exists", "--topic", air-quality.live, "--partitions", "2", "--replication-factor", "1"]
+          env:
+            - name: KAFKA_HEAP_OPTS
+              value: -Xms32m -Xmx128m
+          resources:
+            requests:
+              memory: 96Mi
+              cpu: 100m
+            limits:
+              memory: 300Mi
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: minio-reader
+  namespace: air-quality
+spec:
+  backoffLimit: 4
+  activeDeadlineSeconds: 240
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: provision
+          image: air-quality-minio:2025-10-15
+          command: [python, /bootstrap/provision_access.py]
+          env:
+            - name: GOMAXPROCS
+              value: "2"
+            - name: GOMEMLIMIT
+              value: "192MiB"
+            - name: TRINO_S3_USER
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: TRINO_S3_USER
+            - name: TRINO_S3_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: TRINO_S3_PASSWORD
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: MINIO_ROOT_USER
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: object-store
+                  key: MINIO_ROOT_PASSWORD
+          volumeMounts:
+            - name: minio-bootstrap
+              mountPath: /bootstrap
+              readOnly: true
+            - name: minio-bootstrap
+              mountPath: /policy.json
+              readOnly: true
+              subPath: policy.json
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "50m"
+            limits:
+              memory: "384Mi"
+      volumes:
+        - name: minio-bootstrap
+          configMap:
+            name: minio-bootstrap

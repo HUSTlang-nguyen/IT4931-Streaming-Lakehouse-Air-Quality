@@ -1,5 +1,7 @@
 # Context triển khai hiện tại
 
+Mốc Kubernetes STEP-040, 27/12/2026, nhánh `feat/architecture-comments-report` nền `a64e91d`. Cụm kind `it4931` trên Windows chạy 9 Deployment, 2 Job đã Complete và 7 PVC Bound. Trino đọc được 334 giá trị giờ hợp lệ ở Nhân Chính. Kết quả giữ nguyên sau khi thay Pod Processor, checkpoint giữ nguyên và kiểm tra khóa Gold trùng trả 0. [Dashboard K8s](http://127.0.0.1:18089/superset/dashboard/air-quality-hanoi/) trả 6/6 yêu cầu dữ liệu biểu đồ HTTP 200. Cụm dùng dữ liệu riêng, chỉ truy cập dashboard qua loopback và chạy Spark `local[2]`. Stack Compose đã dừng để nhường tài nguyên, volume vẫn còn. Xem [cách khởi chạy và kiểm tra Kubernetes](../infra/k8s/README.md).
+
 Mốc bàn giao STEP-037: báo cáo và slide bảo vệ PDF có đường dẫn trong README, nhánh `feat/architecture-comments-report` từ `f8e9956`. Bằng chứng runtime tham chiếu STEP-033.
 
 Mốc chú thích STEP-036, 18/12/2026, nền `f8e9956`: code minh họa kiến trúc có thêm comment tiếng Anh, đoạn trích thuyết trình đồng bộ với source. 45 unit test đạt và AST/cấu hình thực thi trùng bản nền.
