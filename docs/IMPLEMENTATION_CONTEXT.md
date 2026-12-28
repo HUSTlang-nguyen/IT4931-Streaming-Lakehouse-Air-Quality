@@ -1,6 +1,16 @@
 # Context triển khai hiện tại
 
+Mốc bàn giao STEP-043, 29/12/2026, nền `8929cf6`. [README](../README.md) và tài liệu hạ tầng gồm cấu hình Docker Compose, quy trình cài mới/chạy lại Kubernetes và [kịch bản demo](../infra/k8s/DEMO.md). Báo cáo PDF cập nhật và bộ tệp thuyết trình local nằm trong phạm vi đồng bộ với `main`.
+
+Mốc báo cáo STEP-042, 28/12/2026, nền `8929cf6`. [Bản báo cáo LaTeX xuất PDF](bao-ve/IT4931-Bao-cao.pdf) có 14 trang, 3 ảnh demo và mục 11 bài học theo hướng dẫn của giảng viên, cùng kết luận. [Bằng chứng ảnh mới](../artifacts/reports/k8s-runtime-audit.json) lưu trạng thái Kubernetes, truy vấn Trino và mẫu Redis ngày 28/12. Gói nguồn đã được giải nén, build và kiểm bố cục.
+
+Mốc báo cáo STEP-041, 28/12/2026, nền `8929cf6`. [Bản PDF báo cáo](bao-ve/IT4931-Bao-cao.pdf) cập nhật triển khai Kubernetes và hai quy trình khởi chạy, giữ kỳ và bộ trạm của các thực nghiệm lịch sử. [Đối soát ngày 28/12](../artifacts/reports/k8s-runtime-audit.json) ghi 380 giá trị giờ tại Nhân Chính, 6/6 yêu cầu dữ liệu biểu đồ HTTP 200 và kiểm tra chạy lại node kind giữ 7 PVC, checkpoint Spark và số giá trị giờ.
+
 Mốc Kubernetes STEP-040, 27/12/2026, nhánh `feat/architecture-comments-report` nền `a64e91d`. Cụm kind `it4931` trên Windows chạy 9 Deployment, 2 Job đã Complete và 7 PVC Bound. Trino đọc được 334 giá trị giờ hợp lệ ở Nhân Chính. Kết quả giữ nguyên sau khi thay Pod Processor, checkpoint giữ nguyên và kiểm tra khóa Gold trùng trả 0. [Dashboard K8s](http://127.0.0.1:18089/superset/dashboard/air-quality-hanoi/) trả 6/6 yêu cầu dữ liệu biểu đồ HTTP 200. Cụm dùng dữ liệu riêng, chỉ truy cập dashboard qua loopback và chạy Spark `local[2]`. Stack Compose đã dừng để nhường tài nguyên, volume vẫn còn. Xem [cách khởi chạy và kiểm tra Kubernetes](../infra/k8s/README.md).
+
+Mốc tài liệu STEP-039, nền `a64e91d`: `infra/README.md` lập chỉ mục tài liệu MinIO, Spark, Superset, Trino và catalog của Trino. Có mô tả theo tệp, kiểm chứng vận hành và ranh giới dữ liệu theo từng dịch vụ.
+
+Mốc tài liệu STEP-038, nền `a64e91d`: README giải thích các đường chạy dashboard có dữ liệu, máy mới thu dữ liệu thật, demo replay và vận hành live. Các bước kiểm Trino/Superset đã chạy chỉ đọc trên stack đang hoạt động. Bằng chứng khởi động toàn tuyến tham chiếu STEP-033.
 
 Mốc bàn giao STEP-037: báo cáo và slide bảo vệ PDF có đường dẫn trong README, nhánh `feat/architecture-comments-report` từ `f8e9956`. Bằng chứng runtime tham chiếu STEP-033.
 

@@ -2,21 +2,71 @@
 
 Triển khai demo một node bằng [kind](https://kind.sigs.k8s.io/docs/user/quick-start/) trên Docker Desktop. Collector đọc OpenAQ và ghi Kafka. Processor chạy Spark `local[2]` để ghi Iceberg trên MinIO. Superset dùng Trino để đọc bảng và PostgreSQL để lưu cấu hình dashboard.
 
+[Kịch bản demo và các lệnh tự gõ](DEMO.md).
+
 ## Khởi chạy trên Windows
 
-1. Bật Docker Desktop và chờ `docker info` kết nối được. Cài `kubectl` và kind `v0.31.0`, rồi thêm chúng vào `PATH`. Có thể đặt `kind.exe` trong `artifacts/local/k8s/tools/` nếu chỉ dùng cho repo.
-2. Chuẩn bị môi trường Python theo [hướng dẫn Windows](../../docs/reproducibility.md#chuẩn-bị-windows--powershell). Đặt `OPENAQ_API_KEY` trong `.env.k8s`, hoặc truyền `--source-env <đường-dẫn>` tới tệp `.env` đang dùng. Script lưu thông tin đăng nhập K8s trong `.env.k8s` và tạo Secret trong namespace `air-quality`. Giữ tệp này để chạy lại với các PVC cũ.
-3. Dừng stack Compose của chính dự án nếu đang chạy. Docker và kind dùng chung RAM của Docker Desktop. Trong lần kiểm tra trên máy 16 GiB, Docker được cấp khoảng 7,7 GiB và chạy một stack tại một thời điểm.
-4. Từ thư mục gốc của repo, chạy các lệnh sau:
+Dùng PowerShell trong thư mục gốc của repo. Bật Docker Desktop ở chế độ Linux containers và đợi `docker info` chạy thành công. Cần `kubectl` và Python 3.12. Nếu stack Compose của dự án đang chạy trên cùng máy, dừng stack đó để nhường RAM cho cụm kind.
+
+### A. Máy mới, chưa có cụm Kubernetes
+
+Chuẩn bị môi trường Python và tệp cấu hình. Nếu chưa cài `uv`, xem [hướng dẫn Windows](../../docs/reproducibility.md#chuẩn-bị-windows--powershell) để tạo môi trường bằng Python.
 
 ```powershell
-.\.venv\Scripts\python.exe infra/k8s/deploy.py up
+if (-not (Test-Path .\.venv\Scripts\python.exe)) {
+    uv venv --python 3.12 .venv
+}
+uv pip install --python .\.venv\Scripts\python.exe -e '.[dev]'
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
+```
+
+Điền `OPENAQ_API_KEY` trong `.env`. Nếu `kind` chưa có trong `PATH` hoặc trong `artifacts/local/k8s/tools/`, tải bản chính thức đã pin và kiểm tra SHA-256:
+
+```powershell
+$kindDir = New-Item -ItemType Directory -Force 'artifacts/local/k8s/tools'
+$kindExe = Join-Path $kindDir.FullName 'kind.exe'
+$kindUrl = 'https://github.com/kubernetes-sigs/kind/releases/download/v0.31.0/kind-windows-amd64'
+$kindHash = (Invoke-RestMethod "$kindUrl.sha256sum").Trim().Split()[0]
+Invoke-WebRequest $kindUrl -OutFile $kindExe
+if ((Get-FileHash -LiteralPath $kindExe -Algorithm SHA256).Hash -ne $kindHash) {
+    throw 'SHA-256 của kind.exe không khớp'
+}
+```
+
+Tạo cụm và dashboard:
+
+```powershell
+.\.venv\Scripts\python.exe infra/k8s/deploy.py up --source-env .env
 .\.venv\Scripts\python.exe infra/k8s/deploy.py dashboard
 ```
 
-Lần đầu script tạo cụm, nạp image, cấu hình quyền đọc MinIO cho Trino và chờ các Deployment sẵn sàng. Lệnh `dashboard` cần thấy bản ghi giờ hợp lệ trong Trino trước khi tạo biểu đồ. Script tạm dùng cổng loopback `18088` và `18080` để tái sử dụng bộ khởi tạo dashboard của repo.
+`up` tạo cụm `it4931`, nạp image, tạo PVC và chạy Job bootstrap. `dashboard` đợi Trino có số đo giờ hợp lệ trước khi tạo biểu đồ. Giữ `.env.k8s` để dùng lại cùng dữ liệu đã lưu.
 
-Mở [dashboard Air Quality trên K8s](http://127.0.0.1:18089/superset/dashboard/air-quality-hanoi/). Đăng nhập bằng `SUPERSET_ADMIN_USERNAME` và `SUPERSET_ADMIN_PASSWORD` trong `.env.k8s`. Dashboard chỉ lắng nghe trên loopback của máy Windows.
+### B. Đã có container `it4931-control-plane`
+
+Dùng checkout có `.env.k8s` của cụm. Nếu container đã dừng, khởi chạy lại nó. Nếu container đang chạy, tiếp tục gọi `up` để đối chiếu cấu hình và chờ các dịch vụ sẵn sàng.
+
+```powershell
+$nodeState = docker inspect --format '{{.State.Status}}' it4931-control-plane
+if ($LASTEXITCODE -ne 0) { throw 'Chưa có node kind. Dùng quy trình A.' }
+if ($nodeState -ne 'running') {
+    docker start it4931-control-plane
+}
+.\.venv\Scripts\python.exe infra/k8s/deploy.py up
+$clusterConfig = 'artifacts/local/k8s/kubeconfig'
+curl.exe --fail --retry 24 --retry-delay 3 --retry-all-errors --max-time 5 http://127.0.0.1:18089/health
+kubectl --kubeconfig $clusterConfig -n air-quality get pods,pvc,jobs
+```
+
+Muốn chủ động khởi động lại node đang chạy, dùng `docker restart --timeout 60 it4931-control-plane` rồi chạy `up` để đợi dịch vụ lên. Khi endpoint health trả `OK`, mở lại dashboard đã tạo. Chạy `deploy.py dashboard` khi cần tạo lại hoặc cập nhật cấu hình biểu đồ. Nếu máy chỉ còn image cache và chưa có container của cụm, dùng quy trình A. Script tái sử dụng image có sẵn khi phù hợp.
+
+### Mở dashboard
+
+Mở [Chất lượng không khí Hà Nội](http://127.0.0.1:18089/superset/dashboard/air-quality-hanoi/), đăng nhập bằng `SUPERSET_ADMIN_USERNAME` và `SUPERSET_ADMIN_PASSWORD` trong `.env.k8s`. Cổng dashboard chỉ mở trên máy Windows. Lệnh provision dashboard tạm dùng thêm cổng loopback `18088` và `18080`.
+
+Giữ `.env.k8s`, `artifacts/local/k8s/kubeconfig` và công cụ kind trong môi trường local. Với nhiều checkout, chạy lệnh ở checkout đã thiết lập cụm để nạp đúng thông tin xác thực.
 
 ## Bố cục triển khai
 

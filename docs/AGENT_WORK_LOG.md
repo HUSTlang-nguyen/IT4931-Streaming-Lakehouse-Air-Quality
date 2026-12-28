@@ -304,9 +304,37 @@ PR #2 đã merge. Tạo branch local và khung final-report, course-requirements
 - Nhánh `feat/architecture-comments-report` từ `f8e9956`. Đưa báo cáo PDF 10 trang và PDF thuyết trình mở rộng 23 slide vào `docs/bao-ve/`, liên kết từ README. Gộp comment kiến trúc và hướng dẫn đã cập nhật trong commit được yêu cầu. Giữ bản thảo `projects/` ngoài commit vì worktree `main` đang chuẩn bị thay đổi riêng.
 - Chạy 45 unit test và mở thông tin hai PDF để kiểm số trang/kích thước. Dùng bộ kiểm tra repo trên các file tracked/staged do bản thảo `projects/` untracked có liên kết tương đối cũ.
 
+## STEP-038 — 18/12/2026 — Hướng dẫn khởi chạy chi tiết trong README
+
+- Nhánh `feat/architecture-comments-report`, nền `a64e91d`. README có đường mở lại dashboard, chuẩn bị máy mới, backfill/process dữ liệu thật, demo replay, thu live, dừng và xử lý lỗi. Giải thích mục đích từng nhóm dịch vụ, các mốc kiểm readiness và truy vấn Gold, cách dùng đúng namespace và đường dẫn loopback khi trình duyệt báo 431.
+- Kiểm cú pháp 13 block PowerShell và 11 cách gọi CLI, anchor README, Compose `config --quiet` và kiểm repository phạm vi tracked. Kiểm chỉ đọc Trino thấy `hourly`, `daily`, `freshness`, `ops_metrics`, truy vấn giờ có bốn sensor và Superset `/health` HTTP 200. Lượt này chưa chạy lại build, backfill hoặc replay từ đầu.
+
+## STEP-039 — 18/12/2026 — Giải thích hạ tầng theo từng thư mục
+
+- Nhánh `feat/architecture-comments-report`, nền `a64e91d`. Mở rộng `infra/README.md` và `infra/minio/README.md`, thêm README cho Spark, Superset, Trino và catalog của Trino. Ghi rõ chức năng từng tệp, profile, cổng, danh tính S3, nơi lưu dữ liệu và cách kiểm tra. README gốc dẫn tới mục hạ tầng.
+- Kiểm liên kết, 7 block PowerShell và Compose `config --quiet`. Đọc chỉ phiên bản PySpark `3.5.6`, endpoint MinIO/catalog/Superset HTTP 200 và danh sách schema Iceberg qua Trino trên stack hiện hữu. Lượt này cập nhật tài liệu, giữ nguyên cấu hình thực thi.
+
 ## STEP-040 — 27/12/2026 — Triển khai Kubernetes một node trên Windows
 
 - Nhánh `feat/architecture-comments-report`, nền `a64e91d`. Thêm manifest, script và hướng dẫn trong `infra/k8s/`. Cụm kind 0.31.0 dùng Kubernetes 1.35.0, kubeconfig riêng và PVC riêng. Dừng project Compose hiện có và đối chiếu các volume vẫn còn. Docker có 7,67 GiB RAM, node dùng khoảng 3,6 GiB tại lần đo sau khi khởi chạy. Ổ C còn khoảng 12 GiB.
 - Tách Job bootstrap sau khi dịch vụ lưu trữ sẵn sàng. Tăng bộ nhớ cho Job cấp quyền MinIO sau lỗi OOM. Sửa Kafka Service để probe khởi động tới được broker đã advertise và tạo sẵn topic `air-quality.live` để loại bỏ tranh chấp lúc Collector và Spark khởi động.
 - Chạy `deploy.py up` lại thành công. 9 Deployment Available, 2 Job Complete, 7 PVC Bound. Processor xử lý lô đầu 668 sự kiện OpenAQ, 0 bản ghi reject hoặc dead-letter. Trino ghi nhận 167 giá trị giờ mỗi sensor PM ở Nhân Chính và không có giá trị hợp lệ tại Lưu Quang Vũ trong kỳ đã thu. Kiểm Chrome trên cổng 18089 đạt 6/6 API dữ liệu biểu đồ HTTP 200, 0 lỗi hiển thị.
 - `kubectl rollout restart deployment/processor` thay Pod, giữ metadata checkpoint và 334 giá trị giờ. Truy vấn trùng khóa `(sensor_id, period_end)` trả 0. Chạy 45 unit test đạt, kiểm cú pháp, link, credential và diff. Đây là cụm demo local một node. Chưa thử phục hồi khi mất node hoặc chạy Spark phân tán.
+
+## STEP-041 — 28/12/2026 — Cập nhật báo cáo LaTeX và kiểm tra chạy lại cụm kind
+
+- Nhánh `main` nền `8929cf6`. Đồng bộ báo cáo bảo vệ với kiến trúc Kubernetes, ảnh dashboard thực, hai quy trình khởi chạy và mốc kiểm tra ngày 28/12. Giữ nguyên kỳ dữ liệu và bộ trạm của các bảng backtest, benchmark và Compose trước đó.
+- Đối soát chỉ đọc lúc 14:24 UTC trên `iceberg.live.hourly` xác nhận 380 giá trị giờ tại Nhân Chính, 0 khóa trùng và 6/6 truy vấn biểu đồ HTTP 200. Sau khi khởi động lại container node kind, kiểm lúc 14:30 UTC thấy checkpoint Spark và định danh 7 PVC giữ nguyên, 9 Deployment sẵn sàng, Superset trả OK và Trino vẫn đọc đủ 380 giá trị. Bằng chứng trong `artifacts/reports/k8s-runtime-audit.json`.
+- Biên dịch từ ZIP Overleaf đã giải nén bằng Tectonic. Đọc kiểm chữ tiếng Việt và liên kết, render và kiểm bố cục toàn bộ 10 trang A4. Thay PDF báo cáo đang liên kết từ README trên checkout ổ D.
+
+## STEP-042 — 28/12/2026 — Bổ sung ảnh demo và đối chiếu yêu cầu báo cáo IT4931
+
+- Nhánh `main` nền `8929cf6`. Bổ sung 2 hình từ đầu ra cụm kind đang chạy lúc 15:01 UTC, gồm tài nguyên Kubernetes và kết quả Trino/Redis. Giữ ảnh Superset. Hình Trino và Redis là đầu ra lệnh đã định dạng lại. Nhật ký trích xuất được lưu trong `artifacts/reports/k8s-runtime-audit.json`.
+- Đối chiếu hướng dẫn báo cáo trên trang học phần của giảng viên. Bổ sung 11 bài học theo mẫu vấn đề, cách đã thử và đánh đổi, giải pháp và bằng chứng, điểm rút ra. Thêm kết luận, giải thích quy mô và đoạn giám sát. Đối chiếu với dữ liệu, cấu hình và kết quả thử đã có.
+- Giải nén ZIP Overleaf rồi build bằng Tectonic. Kiểm 14 trang A4, 3 ảnh demo, 34 liên kết và khả năng hiển thị tiếng Việt trước khi thay PDF và ZIP bàn giao.
+
+## STEP-043 — 29/12/2026 — Gom tài liệu local để đưa lên main
+
+- Nhánh `main` nền `8929cf6`. Hợp nhất README khởi chạy và các README hạ tầng từ worktree nhánh tính năng với báo cáo, bằng chứng và kịch bản demo Kubernetes trên checkout chính. Giữ các mốc STEP-038/039 cùng các mốc kiểm chứng đã có.
+- Đưa bộ tệp thuyết trình đã stage vào phạm vi. Sửa đường dẫn nguồn sau khi chuyển tài liệu vào thư mục lồng nhau và bỏ khoảng trắng cuối dòng trong các tệp xuất. Giữ tệp session và khóa live-preview ở local.
+- Chạy `python -m pytest tests/unit -q` đạt 45 test. Các khối lệnh Kubernetes đã được thử trên cụm hiện có, dashboard ghi nhận 6 biểu đồ và Trino đọc 193 số đo giờ mỗi chỉ số ở Nhân Chính trong lượt kiểm gần nhất.
