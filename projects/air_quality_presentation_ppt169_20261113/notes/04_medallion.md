@@ -1,0 +1,4 @@
+Kiến trúc dữ liệu tuân thủ mô hình Medallion 3 tầng trên Apache Iceberg:
+Tầng Bronze lưu trữ nguyên vẹn JSON thô kèm UUID event_id để truy vết nguồn gốc.
+Tầng Silver chuẩn hóa đơn vị, múi giờ UTC và áp dụng khóa nghiệp vụ gồm cảm biến, loại chuỗi và khoảng đo. Đoạn code PySpark bên phải thể hiện lệnh MERGE idempotent: chỉ observation mới hơn mới được phép cập nhật hàng hiện có. Cơ chế này đảm bảo khi hệ thống replay hoặc gặp mạng lặp, bảng Silver không bao giờ bị nhân bản bản ghi.
+Tầng Gold tính toán các bảng hourly, daily và freshness theo dạng atomic snapshot. Khi có dữ liệu đến muộn (late data), vi-lô sẽ tái tính toán và commit snapshot mới trong 1 transaction, đảm bảo Trino không bao giờ nhìn thấy bảng rỗng.

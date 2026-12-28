@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Be Vietnam Pro, Arial, sans-serif" data-pptx-page-role="content">
+
+  <rect id="bg-rect-04" width="1280" height="720" fill="#FFFFFF" data-pptx-role="background" />
+
+
+  <g id="header-04" data-pptx-role="header" data-pptx-bounds="60 40 1160 80">
+    <text x="60" y="55" font-size="12" font-weight="bold" fill="#64748B" letter-spacing="1">MÔ HÌNH MEDALLION &amp; XỬ LÝ LATE DATA</text>
+    <text x="60" y="90" font-size="32" font-weight="bold" fill="#003366">Thiết kế Tầng Dữ liệu Medallion &amp; MERGE Idempotent</text>
+    <line x1="60" y1="108" x2="160" y2="108" stroke="#E63946" stroke-width="3" />
+  </g>
+
+
+  <g id="medallion-stack-04" data-pptx-bounds="60 125 450 500">
+
+    <rect x="60" y="125" width="450" height="145" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="60" y="125" width="450" height="4" rx="2" fill="#B45309" />
+    <text x="80" y="155" font-size="16" font-weight="bold" fill="#B45309">BRONZE (lake.namespace.bronze)</text>
+    <text x="80" y="178" font-size="13" font-weight="bold" fill="#1D2A44">Lưu trữ payload gốc &amp; Nguồn gốc xuất xứ</text>
+    <text font-size="13" fill="#1D2A44" x="80" y="202">
+      • Giữ nguyên JSON thô nhận từ Kafka topic
+      </text><text font-size="13" fill="#1D2A44" x="80" y="223"><tspan>• event_id UUID xác định cho từng bản ghi</tspan>
+      </text><text font-size="13" fill="#1D2A44" x="80" y="244"><tspan>• MERGE chống trùng theo event_id ổn định</tspan>
+    </text><rect x="60" y="285" width="450" height="175" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="60" y="285" width="450" height="4" rx="2" fill="#64748B" />
+    <text x="80" y="315" font-size="16" font-weight="bold" fill="#003366">SILVER (lake.namespace.silver)</text>
+    <text x="80" y="338" font-size="13" font-weight="bold" fill="#1D2A44">Chuẩn hóa, Đánh giá Chất lượng &amp; Khóa nghiệp vụ</text>
+    <text font-size="12" fill="#1D2A44" x="80" y="362">
+      • Chuẩn hóa UTC, đơn vị µg/m³, gắn quality_flags
+      </text><text font-size="12" fill="#1D2A44" x="80" y="382"><tspan>• Khóa nghiệp vụ: (sensor_id, series_kind,</tspan>
+      </text><text font-size="12" fill="#1D2A44" x="95" y="402"><tspan>period_start, period_end)</tspan>
+      </text><text font-size="12" fill="#1D2A44" x="80" y="422"><tspan>• Phân định rõ raw vs hours (không gộp nhầm)</tspan>
+      </text><text font-size="12" fill="#1D2A44" x="80" y="442"><tspan>• MERGE: observation mới hơn sẽ ghi đè sửa đổi</tspan>
+    </text><rect x="60" y="475" width="450" height="150" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="60" y="475" width="450" height="4" rx="2" fill="#D97706" />
+    <text x="80" y="505" font-size="16" font-weight="bold" fill="#D97706">GOLD (lake.namespace.gold.*)</text>
+    <text x="80" y="528" font-size="13" font-weight="bold" fill="#1D2A44">Bảng phân tích, Thống kê &amp; Độ tươi</text>
+    <text font-size="12" fill="#1D2A44" x="80" y="552">
+      • hourly: mean giờ nguồn, giữ nguyên NULL khi khuyết
+      </text><text font-size="12" fill="#1D2A44" x="80" y="572"><tspan>• daily: tổng hợp theo giờ VN (UTC+7), count/24 hợp lệ</tspan>
+      </text><text font-size="12" fill="#1D2A44" x="80" y="592"><tspan>• freshness &amp; coverage: giám sát SLA dữ liệu thời gian thực</tspan>
+    </text></g>
+
+
+  <g id="code-and-logic-04" data-pptx-bounds="530 125 690 500">
+
+    <rect x="530" y="125" width="690" height="260" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1" />
+    <text x="555" y="155" font-size="14" font-weight="bold" fill="#38BDF8">Trích đoạn Code PySpark: MERGE Silver Idempotent (tables.py)</text>
+    <text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="555" y="185">
+      def merge_silver(frame: DataFrame, namespace: str) -&gt; None:
+      </text><text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="575" y="205"><tspan>table = f"lake.{namespace}.silver"</tspan>
+      </text><text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="575" y="225"><tspan>source = latest_per_key(frame, SILVER_KEYS)</tspan>
+      </text><text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="575" y="245"><tspan>condition = " AND ".join(f"t.{k}=s.{k}" for k in SILVER_KEYS)</tspan>
+      </text><text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="575" y="267"><tspan>frame.sparkSession.sql(f"""</tspan>
+      </text><text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="595" y="285"><tspan>MERGE INTO {table} t USING incoming_silver s ON {condition}</tspan>
+      </text><text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="595" y="303"><tspan>WHEN MATCHED AND ((s.ingested_at IS NOT NULL AND t.ingested_at IS NULL)</tspan>
+      </text><text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="615" y="321"><tspan>  OR s.ingested_at &gt; t.ingested_at</tspan>
+      </text><text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="615" y="339"><tspan>  OR ((s.ingested_at &lt;=&gt; t.ingested_at) AND s.event_id &gt; t.event_id))</tspan>
+      </text><text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="595" y="357"><tspan>THEN UPDATE SET *</tspan>
+      </text><text font-size="12" fill="#F8FAFC" font-family="Consolas, monospace" x="595" y="375"><tspan>WHEN NOT MATCHED THEN INSERT *""")</tspan>
+    </text><rect x="530" y="405" width="690" height="220" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="530" y="405" width="690" height="4" rx="2" fill="#2A9D8F" />
+    <text x="555" y="435" font-size="16" font-weight="bold" fill="#003366">Cơ chế Xử lý Late Data &amp; Snapshot Atomic</text>
+    <text font-size="14" fill="#1D2A44" x="555" y="465">
+      • Không loại bỏ vĩnh viễn dữ liệu đến muộn: Watermark streaming thông thường
+      </text><text font-size="14" fill="#1D2A44" x="570" y="487"><tspan>thường drop bản ghi quá trễ; tại đây bản ghi muộn vẫn nạp trọn vẹn vào Silver.</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="555" y="511"><tspan>• Full Overwrite Snapshot cho Gold: Khi Silver cập nhật (có late record hoặc</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="570" y="533"><tspan>correction), Gold được tái tính toán và ghi đè nguyên tử (atomic snapshot).</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="555" y="557"><tspan>• Cam kết không lộ bảng rỗng: Tính toán trên RAM cache, commit snapshot 1 lần</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="570" y="579"><tspan>giúp Trino và Superset luôn nhìn thấy dữ liệu nhất quán, không bị gián đoạn.</tspan>
+    </text></g>
+
+
+  <g id="footer-04" data-pptx-role="footer" data-pptx-bounds="60 640 1160 50">
+    <line x1="60" y1="640" x2="1220" y2="640" stroke="#E2E8F0" stroke-width="1" />
+    <text x="60" y="670" font-size="12" fill="#64748B">IT4931 — Big Data Lakehouse Project | Thiết kế Medallion Architecture và giải thuật MERGE</text>
+    <text x="1220" y="670" font-size="12" font-weight="bold" fill="#003366" text-anchor="end">Slide 04 / 08</text>
+  </g>
+</svg>

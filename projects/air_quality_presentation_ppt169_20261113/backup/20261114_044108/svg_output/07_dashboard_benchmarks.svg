@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Be Vietnam Pro, Arial, sans-serif" data-pptx-page-role="content">
+  <!-- Background -->
+  <rect id="bg-rect-07" width="1280" height="720" fill="#FFFFFF" data-pptx-role="background"/>
+
+  <!-- Header -->
+  <g id="header-07" data-pptx-role="header" data-pptx-bounds="60 40 1160 80">
+    <text x="60" y="55" font-size="12" font-weight="bold" fill="#64748B" letter-spacing="1">TRỰC QUAN HÓA &amp; TỐI ƯU HÓA LAKEHOUSE</text>
+    <text x="60" y="90" font-size="32" font-weight="bold" fill="#003366">Trực quan hóa BI Superset &amp; Đo lường Hiệu năng Iceberg</text>
+    <line x1="60" y1="108" x2="160" y2="108" stroke="#E63946" stroke-width="3"/>
+  </g>
+
+  <!-- Left: Superset Dashboard 8 Charts -->
+  <g id="dashboard-superset-07" data-pptx-bounds="60 125 550 500">
+    <rect x="60" y="125" width="550" height="500" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="60" y="125" width="550" height="4" rx="2" fill="#003366"/>
+    <text x="85" y="155" font-size="17" font-weight="bold" fill="#003366">Dashboard Apache Superset (8 Biểu đồ Native)</text>
+    <text x="85" y="180" font-size="13" fill="#64748B">Kết nối trực tiếp qua Trino SQL Engine đọc bảng Iceberg</text>
+
+    <!-- 4 mini cards representing chart groups -->
+    <rect x="85" y="200" width="500" height="90" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="100" y="225" font-size="14" font-weight="bold" fill="#003366">1. Giám sát Diễn biến Chuỗi Thời gian (Time Series)</text>
+    <text x="100" y="248" font-size="12" fill="#1D2A44">• Biểu đồ đường nồng độ PM2.5 &amp; PM10 theo giờ thực tế tại 2 trạm</text>
+    <text x="100" y="268" font-size="12" fill="#1D2A44">• Bản đồ trực quan hóa tọa độ trạm ĐHBK Hà Nội và CV Nhân Chính</text>
+
+    <rect x="85" y="300" width="500" height="90" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="100" y="325" font-size="14" font-weight="bold" fill="#003366">2. Phân tích Thống kê &amp; Chu kỳ Giờ (Distribution)</text>
+    <text x="100" y="348" font-size="12" fill="#1D2A44">• Heatmap nồng độ theo giờ trong ngày (phát hiện đỉnh ô nhiễm sáng/chiều)</text>
+    <text x="100" y="368" font-size="12" fill="#1D2A44">• So sánh mức độ chênh lệch chỉ số bụi giữa 2 khu vực nội thành</text>
+
+    <rect x="85" y="400" width="500" height="90" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="100" y="425" font-size="14" font-weight="bold" fill="#003366">3. Chất lượng Dữ liệu &amp; SLA Pipeline (Quality Metrics)</text>
+    <text x="100" y="448" font-size="12" fill="#1D2A44">• Thước đo Tỷ lệ Dữ liệu Khả dụng (% Coverage Gauge theo từng sensor)</text>
+    <text x="100" y="468" font-size="12" fill="#1D2A44">• Giám sát Độ tươi Dữ liệu (Freshness mốc đo cuối cùng theo thời gian thực)</text>
+
+    <rect x="85" y="500" width="500" height="90" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="100" y="525" font-size="14" font-weight="bold" fill="#2A9D8F">4. Kiểm chứng Mô hình Học máy (ML Evaluation)</text>
+    <text x="100" y="548" font-size="12" fill="#1D2A44">• Biểu đồ đối sánh chuỗi thời gian: Giá trị Dự báo (Forecast) vs Thực tế (Actual)</text>
+    <text x="100" y="568" font-size="12" fill="#1D2A44">• Phân phối sai số tuyệt đối (Absolute Error) theo từng khoảng thời gian</text>
+  </g>
+
+  <!-- Right: Iceberg Optimization Benchmarks -->
+  <g id="iceberg-benchmarks-07" data-pptx-bounds="640 125 580 500">
+    <rect x="640" y="125" width="580" height="500" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="640" y="125" width="580" height="4" rx="2" fill="#E63946"/>
+    <text x="665" y="155" font-size="17" font-weight="bold" fill="#003366">Đo lường Benchmark Thực tế trên Apache Iceberg</text>
+    <text x="665" y="180" font-size="13" fill="#64748B">Thực nghiệm trên 202.537 hàng thật (iceberg-benchmark.json)</text>
+
+    <!-- Benchmark Metric 1: Compaction Files -->
+    <rect x="665" y="200" width="530" height="95" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="685" y="225" font-size="15" font-weight="bold" fill="#003366">1. Gom File Nhỏ (Compaction / Bin-Packing)</text>
+    <text x="685" y="255" font-size="20" font-weight="bold" fill="#2A9D8F">28 files → 7 files</text>
+    <text x="890" y="255" font-size="14" fill="#E63946">Giảm 75% số lượng file Parquet</text>
+    <text x="685" y="280" font-size="12" fill="#64748B">Dung lượng giảm từ 10.515.307 bytes xuống 9.327.132 bytes (~1,2 MB metadata)</text>
+
+    <!-- Benchmark Metric 2: Partition Pruning -->
+    <rect x="665" y="305" width="530" height="95" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="685" y="330" font-size="15" font-weight="bold" fill="#003366">2. Cắt tỉa Phân vùng (Partition Pruning)</text>
+    <text x="685" y="360" font-size="20" font-weight="bold" fill="#003366">Quét 4 files → 1 file</text>
+    <text x="890" y="360" font-size="14" fill="#2A9D8F">Tiết kiệm 75% I/O đĩa</text>
+    <text x="685" y="385" font-size="12" fill="#64748B">Truy vấn tháng 7 chỉ quét đúng 1 file chứa dữ liệu, bỏ qua các tháng khác</text>
+
+    <!-- Benchmark Metric 3: Time Travel Integrity -->
+    <rect x="665" y="410" width="530" height="95" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="685" y="435" font-size="15" font-weight="bold" fill="#003366">3. Tính toàn vẹn Truy vấn Lịch sử (Time Travel)</text>
+    <text x="685" y="465" font-size="20" font-weight="bold" fill="#2A9D8F">202.537 / 202.537</text>
+    <text x="890" y="465" font-size="14" fill="#003366">exceptAll = 0 (Khớp 100%)</text>
+    <text x="685" y="490" font-size="12" fill="#64748B">Truy vấn time travel qua cả Spark và Trino đều trả về kết quả đồng nhất tuyệt đối</text>
+
+    <!-- Note on Single node scale -->
+    <text x="665" y="535" font-size="12" font-style="italic" fill="#64748B">
+      * Báo cáo trung thực: Trên scale đơn máy local, median query 2.18s → 2.20s;
+      <tspan x="665" dy="18">không tuyên bố tăng tốc truy vấn khi chi phí khởi tạo HTTP overhead lấn át.</tspan>
+    </text>
+  </g>
+
+  <!-- Footer -->
+  <g id="footer-07" data-pptx-role="footer" data-pptx-bounds="60 640 1160 50">
+    <line x1="60" y1="640" x2="1220" y2="640" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="60" y="670" font-size="12" fill="#64748B">IT4931 — Big Data Lakehouse Project | Trực quan hóa dữ liệu và kiểm chứng tối ưu hóa</text>
+    <text x="1220" y="670" font-size="12" font-weight="bold" fill="#003366" text-anchor="end">Slide 07 / 08</text>
+  </g>
+</svg>

@@ -1,0 +1,3 @@
+Để đảm bảo tính bền vững của tầng thu thập, nhóm áp dụng nguyên tắc: "Ghi đĩa trước khi gửi mạng; mạng xong mới tăng checkpoint".
+Mỗi trang API nhận về sẽ được ghi thành file JSON nguyên tử trên đĩa cùng mã băm hash kiểm tra lặp trang. Chỉ khi broker Kafka xác nhận ACK đủ 100% bản ghi thì checkpoint trong SQLite mới được tăng tiến.
+Nhờ thiết kế này, hệ thống đã vượt qua toàn bộ các kịch bản kiểm thử khôi phục sự cố: Khi container crash trước Kafka, hệ thống đọc lại file raw trên đĩa; khi crash sau Kafka, tầng Silver MERGE tự động khử trùng; và sau khi restart toàn bộ cụm, 202.041 bản ghi lịch sử khớp 100% với 0 bản ghi trùng lặp.

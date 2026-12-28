@@ -1,0 +1,4 @@
+Khi khảo sát thực tế 180 ngày nguồn OpenAQ với hơn 200.000 bản ghi, nhóm đã phát hiện những thách thức dữ liệu lớn đặc thù:
+Thứ nhất, dù timestamp đo cách nhau 5 phút nhưng reported interval nguồn lại là 1 giờ. Nếu tự ý tính trung bình raw 5 phút sẽ ngụy tạo bản chất vật lý; do đó chúng em sử dụng trực tiếp giá trị trung bình từ endpoint /hours của OpenAQ.
+Thứ hai, thực tế tồn tại những khoảng thiếu kéo dài tới 87 giờ liên tục. Nguyên tắc thiết kế của nhóm là giữ nguyên NULL trên trục thời gian, tuyệt đối không điền số 0 làm sai lệch trực quan và làm hỏng mô hình ML.
+Cuối cùng, hệ thống cam kết chạy ổn định toàn bộ stack trong giới hạn 8 GiB RAM của máy trạm cá nhân, chứng minh tính khả thi của giải pháp Lakehouse học tập.

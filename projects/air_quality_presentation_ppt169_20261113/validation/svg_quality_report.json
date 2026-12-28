@@ -1,0 +1,743 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "final",
+  "target": "D:\\Soict-hust\\IT4931 - Big Data\\Projects\\IT4931-Streaming-Lakehouse-Air-Quality\\projects\\air_quality_presentation_ppt169_20261113",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "0181be76fd52afc4a72727c2ffc064fdda0d4fbcc14e6603153cd5ffe0ace936",
+    "file_count": 8,
+    "files": [
+      {
+        "file": "01_cover.svg",
+        "sha256": "f6af0f96cb6eaa613872c227ae94b592a15c06cfc63c72c7d4c2afedf830763f"
+      },
+      {
+        "file": "02_problem_and_scope.svg",
+        "sha256": "8ad1f460be778922b81bd78cddac1e706f5632f49a2b6909ad4779860ecd12b8"
+      },
+      {
+        "file": "03_architecture.svg",
+        "sha256": "f264b8d93052c2b2c9cde683608846fc2f330ff854aedc86461efc78ec22fd3a"
+      },
+      {
+        "file": "04_medallion.svg",
+        "sha256": "5cb306039eb172341f011d05d3f2e62f7548f74fafde46b37682141baf201a50"
+      },
+      {
+        "file": "05_ingestion.svg",
+        "sha256": "5c5256f34061cacaef1420c0f7dd738d0fd4b9753ebdd72cdb01a1977175d3c7"
+      },
+      {
+        "file": "06_forecasting.svg",
+        "sha256": "ae6e231d034de3632dca468e64ca69ca7823cd997b192f5576d731d5b2adccfc"
+      },
+      {
+        "file": "07_dashboard_benchmarks.svg",
+        "sha256": "c9a4d9ab86c0b561597181b32416703092b55bed447c4a98bf701f78e1420d47"
+      },
+      {
+        "file": "08_conclusion.svg",
+        "sha256": "6cad1378b3756d5627f247c04c68d2700061902ca8fa921034a71fcd0ffddf62"
+      }
+    ]
+  },
+  "summary": {
+    "total": 8,
+    "passed": 0,
+    "warnings": 8,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 13,
+      "issues": [
+        {
+          "file": "01_cover.svg",
+          "message": "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+        },
+        {
+          "file": "02_problem_and_scope.svg",
+          "message": "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+        },
+        {
+          "file": "02_problem_and_scope.svg",
+          "message": "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=85, y=195; text='• Nguồn dữ liệu Open…'), <text> (x=680, y=195; text='• Mâu thuẫn cadence:…'), <text> (x=85, y=445; text='• Mất mát dữ liệu th…'), +1 more; use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)"
+        },
+        {
+          "file": "03_architecture.svg",
+          "message": "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+        },
+        {
+          "file": "03_architecture.svg",
+          "message": "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=80, y=370; text='• MinIO đóng vai trò…'), <text> (x=475, y=370; text='• SQLite Catalog chạ…'), <text> (x=875, y=370; text='• Spark MLlib Random…'); use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)"
+        },
+        {
+          "file": "04_medallion.svg",
+          "message": "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+        },
+        {
+          "file": "04_medallion.svg",
+          "message": "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=80, y=362; text='• Chuẩn hóa UTC, đơn…'), <text> (x=555, y=185; text='def merge_silver(fra…'), <text> (x=555, y=465; text='• Không loại bỏ vĩnh…'); use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)"
+        },
+        {
+          "file": "05_ingestion.svg",
+          "message": "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+        },
+        {
+          "file": "05_ingestion.svg",
+          "message": "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=565, y=185; text='archive = self.setti…'); use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)"
+        },
+        {
+          "file": "06_forecasting.svg",
+          "message": "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+        },
+        {
+          "file": "06_forecasting.svg",
+          "message": "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=85, y=185; text='• Vector đặc trưng (…'), <text> (x=85, y=435; text='• Time-Series Split …'), <text> (x=665, y=455; text='def regression_metri…'); use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)"
+        },
+        {
+          "file": "07_dashboard_benchmarks.svg",
+          "message": "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+        },
+        {
+          "file": "08_conclusion.svg",
+          "message": "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+        }
+      ]
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {
+      "#0F172A": [
+        "04_medallion.svg",
+        "05_ingestion.svg",
+        "06_forecasting.svg"
+      ],
+      "#334155": [
+        "04_medallion.svg",
+        "05_ingestion.svg",
+        "06_forecasting.svg"
+      ],
+      "#38BDF8": [
+        "04_medallion.svg",
+        "05_ingestion.svg",
+        "06_forecasting.svg"
+      ],
+      "#B45309": [
+        "04_medallion.svg"
+      ],
+      "#D97706": [
+        "04_medallion.svg"
+      ],
+      "#F8FAFC": [
+        "04_medallion.svg",
+        "05_ingestion.svg",
+        "06_forecasting.svg"
+      ]
+    },
+    "fonts": {
+      "Consolas, monospace": [
+        "04_medallion.svg",
+        "05_ingestion.svg",
+        "06_forecasting.svg"
+      ]
+    },
+    "sizes": {}
+  },
+  "carrier_receipt": {
+    "scope": "informational-not-a-quota",
+    "pages": 8,
+    "totals": {
+      "text_elements": 218,
+      "image_placements": 0,
+      "icons": 0,
+      "svg_geometry_elements": 112,
+      "preset_shapes": 0,
+      "page_frame_elements": 10,
+      "marker_uses": 0,
+      "inline_emphasis_runs": 0,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "pages_with": {
+      "images": 0,
+      "icons": 0,
+      "presets": 0,
+      "charts": 0,
+      "tables": 0,
+      "formulas": 0,
+      "inline_emphasis_runs": 0,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "relationship_pages": 0,
+    "geometry_elements": {
+      "circle": 0,
+      "ellipse": 0,
+      "line": 18,
+      "path": 4,
+      "polygon": 0,
+      "polyline": 0,
+      "rect": 90
+    },
+    "preset_names": {},
+    "native_objects": {
+      "chart": 0,
+      "formula_block": 0,
+      "formula_inline": 0,
+      "other": 0,
+      "table": 0
+    },
+    "image_page_max_frame_share_range": []
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "01_cover.svg",
+      "path": "D:\\Soict-hust\\IT4931 - Big Data\\Projects\\IT4931-Streaming-Lakehouse-Air-Quality\\projects\\air_quality_presentation_ppt169_20261113\\svg_output\\01_cover.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 15,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 10,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 3,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Be Vietnam Pro, Arial, sans-serif"
+        ],
+        "text_elements": 15,
+        "tspan_elements": 10
+      },
+      "passed": true,
+      "source_sha256": "f6af0f96cb6eaa613872c227ae94b592a15c06cfc63c72c7d4c2afedf830763f"
+    },
+    {
+      "file": "02_problem_and_scope.svg",
+      "path": "D:\\Soict-hust\\IT4931 - Big Data\\Projects\\IT4931-Streaming-Lakehouse-Air-Quality\\projects\\air_quality_presentation_ppt169_20261113\\svg_output\\02_problem_and_scope.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif",
+        "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=85, y=195; text='• Nguồn dữ liệu Open…'), <text> (x=680, y=195; text='• Mâu thuẫn cadence:…'), <text> (x=85, y=445; text='• Mất mát dữ liệu th…'), +1 more; use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 12,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 9,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Be Vietnam Pro, Arial, sans-serif"
+        ],
+        "text_elements": 12,
+        "tspan_elements": 16
+      },
+      "passed": true,
+      "source_sha256": "8ad1f460be778922b81bd78cddac1e706f5632f49a2b6909ad4779860ecd12b8"
+    },
+    {
+      "file": "03_architecture.svg",
+      "path": "D:\\Soict-hust\\IT4931 - Big Data\\Projects\\IT4931-Streaming-Lakehouse-Air-Quality\\projects\\air_quality_presentation_ppt169_20261113\\svg_output\\03_architecture.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif",
+        "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=80, y=370; text='• MinIO đóng vai trò…'), <text> (x=475, y=370; text='• SQLite Catalog chạ…'), <text> (x=875, y=370; text='• Spark MLlib Random…'); use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 35,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 17,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 4
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Be Vietnam Pro, Arial, sans-serif"
+        ],
+        "text_elements": 35,
+        "tspan_elements": 22
+      },
+      "passed": true,
+      "source_sha256": "f264b8d93052c2b2c9cde683608846fc2f330ff854aedc86461efc78ec22fd3a"
+    },
+    {
+      "file": "04_medallion.svg",
+      "path": "D:\\Soict-hust\\IT4931 - Big Data\\Projects\\IT4931-Streaming-Lakehouse-Air-Quality\\projects\\air_quality_presentation_ppt169_20261113\\svg_output\\04_medallion.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif",
+        "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=80, y=362; text='• Chuẩn hóa UTC, đơn…'), <text> (x=555, y=185; text='def merge_silver(fra…'), <text> (x=555, y=465; text='• Không loại bỏ vĩnh…'); use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 17,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 10,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Be Vietnam Pro, Arial, sans-serif",
+          "Consolas, monospace"
+        ],
+        "text_elements": 17,
+        "tspan_elements": 23,
+        "contextual_values": {
+          "colors": [
+            "#0F172A",
+            "#334155",
+            "#38BDF8",
+            "#B45309",
+            "#D97706",
+            "#F8FAFC"
+          ],
+          "font_families": [
+            "Consolas, monospace"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "5cb306039eb172341f011d05d3f2e62f7548f74fafde46b37682141baf201a50"
+    },
+    {
+      "file": "05_ingestion.svg",
+      "path": "D:\\Soict-hust\\IT4931 - Big Data\\Projects\\IT4931-Streaming-Lakehouse-Air-Quality\\projects\\air_quality_presentation_ppt169_20261113\\svg_output\\05_ingestion.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif",
+        "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=565, y=185; text='archive = self.setti…'); use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 34,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 11,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 3,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Be Vietnam Pro, Arial, sans-serif",
+          "Consolas, monospace"
+        ],
+        "text_elements": 34,
+        "tspan_elements": 9,
+        "contextual_values": {
+          "colors": [
+            "#0F172A",
+            "#334155",
+            "#38BDF8",
+            "#F8FAFC"
+          ],
+          "font_families": [
+            "Consolas, monospace"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "5c5256f34061cacaef1420c0f7dd738d0fd4b9753ebdd72cdb01a1977175d3c7"
+    },
+    {
+      "file": "06_forecasting.svg",
+      "path": "D:\\Soict-hust\\IT4931 - Big Data\\Projects\\IT4931-Streaming-Lakehouse-Air-Quality\\projects\\air_quality_presentation_ppt169_20261113\\svg_output\\06_forecasting.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif",
+        "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=85, y=185; text='• Vector đặc trưng (…'), <text> (x=85, y=435; text='• Time-Series Split …'), <text> (x=665, y=455; text='def regression_metri…'); use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 37,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 9,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 3,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Be Vietnam Pro, Arial, sans-serif",
+          "Consolas, monospace"
+        ],
+        "text_elements": 37,
+        "tspan_elements": 21,
+        "contextual_values": {
+          "colors": [
+            "#0F172A",
+            "#334155",
+            "#38BDF8",
+            "#F8FAFC"
+          ],
+          "font_families": [
+            "Consolas, monospace"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "ae6e231d034de3632dca468e64ca69ca7823cd997b192f5576d731d5b2adccfc"
+    },
+    {
+      "file": "07_dashboard_benchmarks.svg",
+      "path": "D:\\Soict-hust\\IT4931 - Big Data\\Projects\\IT4931-Streaming-Lakehouse-Air-Quality\\projects\\air_quality_presentation_ppt169_20261113\\svg_output\\07_dashboard_benchmarks.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 33,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 12,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Be Vietnam Pro, Arial, sans-serif"
+        ],
+        "text_elements": 33,
+        "tspan_elements": 1
+      },
+      "passed": true,
+      "source_sha256": "c9a4d9ab86c0b561597181b32416703092b55bed447c4a98bf701f78e1420d47"
+    },
+    {
+      "file": "08_conclusion.svg",
+      "path": "D:\\Soict-hust\\IT4931 - Big Data\\Projects\\IT4931-Streaming-Lakehouse-Air-Quality\\projects\\air_quality_presentation_ppt169_20261113\\svg_output\\08_conclusion.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Font stack exports non-PPT-safe typeface(s) to PPTX (latin=Be Vietnam Pro): Be Vietnam Pro, Arial, sans-serif"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 35,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 12,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Be Vietnam Pro, Arial, sans-serif"
+        ],
+        "text_elements": 35,
+        "tspan_elements": 11
+      },
+      "passed": true,
+      "source_sha256": "6cad1378b3756d5627f247c04c68d2700061902ca8fa921034a71fcd0ffddf62"
+    }
+  ]
+}

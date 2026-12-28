@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Be Vietnam Pro, Arial, sans-serif" data-pptx-page-role="content">
+
+  <rect id="bg-rect-03" width="1280" height="720" fill="#FFFFFF" data-pptx-role="background" />
+
+
+  <g id="header-03" data-pptx-role="header" data-pptx-bounds="60 40 1160 80">
+    <text x="60" y="55" font-size="12" font-weight="bold" fill="#64748B" letter-spacing="1">KIẾN TRÚC HỆ THỐNG PHÂN TÁN</text>
+    <text x="60" y="90" font-size="32" font-weight="bold" fill="#003366">Kiến trúc Tổng thể Streaming Lakehouse</text>
+    <line x1="60" y1="108" x2="160" y2="108" stroke="#E63946" stroke-width="3" />
+  </g>
+
+
+  <g id="pipeline-flow-03" data-pptx-bounds="60 125 1160 160">
+
+    <rect x="60" y="125" width="200" height="150" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="60" y="125" width="200" height="4" rx="2" fill="#003366" />
+    <text x="75" y="155" font-size="16" font-weight="bold" fill="#003366">1. INGESTION</text>
+    <text x="75" y="180" font-size="14" font-weight="bold" fill="#1D2A44">Python Collector</text>
+    <text x="75" y="205" font-size="12" fill="#64748B">• OpenAQ API v3</text>
+    <text x="75" y="225" font-size="12" fill="#64748B">• Checkpoint SQLite</text>
+    <text x="75" y="245" font-size="12" fill="#64748B">• Raw archive trước ACK</text>
+
+
+    <path d="M 265 200 L 290 200 M 283 195 L 290 200 L 283 205" stroke="#E63946" stroke-width="2" fill="none" />
+
+
+    <rect x="295" y="125" width="200" height="150" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="295" y="125" width="200" height="4" rx="2" fill="#003366" />
+    <text x="310" y="155" font-size="16" font-weight="bold" fill="#003366">2. BROKER</text>
+    <text x="310" y="180" font-size="14" font-weight="bold" fill="#1D2A44">Apache Kafka 3.9.1</text>
+    <text x="310" y="205" font-size="12" fill="#64748B">• 2 Partitions theo sensor</text>
+    <text x="310" y="225" font-size="12" fill="#64748B">• Retention: 720 giờ</text>
+    <text x="310" y="245" font-size="12" fill="#64748B">• ACK an toàn broker</text>
+
+
+    <path d="M 500 200 L 525 200 M 518 195 L 525 200 L 518 205" stroke="#E63946" stroke-width="2" fill="none" />
+
+
+    <rect x="530" y="125" width="205" height="150" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="530" y="125" width="205" height="4" rx="2" fill="#2A9D8F" />
+    <text x="545" y="155" font-size="16" font-weight="bold" fill="#003366">3. PROCESSING</text>
+    <text x="545" y="180" font-size="14" font-weight="bold" fill="#1D2A44">PySpark 3.5.6</text>
+    <text x="545" y="205" font-size="12" fill="#64748B">• Structured Streaming</text>
+    <text x="545" y="225" font-size="12" fill="#64748B">• Micro-batch retry an toàn</text>
+    <text x="545" y="245" font-size="12" fill="#64748B">• Chuẩn hóa &amp; Deduplication</text>
+
+
+    <path d="M 740 200 L 765 200 M 758 195 L 765 200 L 758 205" stroke="#E63946" stroke-width="2" fill="none" />
+
+
+    <rect x="770" y="125" width="205" height="150" rx="8" fill="#003366" stroke="#003366" stroke-width="1" />
+    <rect x="770" y="125" width="205" height="4" rx="2" fill="#E63946" />
+    <text x="785" y="155" font-size="16" font-weight="bold" fill="#FFFFFF">4. LAKEHOUSE</text>
+    <text x="785" y="180" font-size="14" font-weight="bold" fill="#2A9D8F">Iceberg 1.9.2 + MinIO</text>
+    <text x="785" y="205" font-size="12" fill="#F5F7FA">• Bronze, Silver, Gold</text>
+    <text x="785" y="225" font-size="12" fill="#F5F7FA">• REST Catalog SQLite WAL</text>
+    <text x="785" y="245" font-size="12" fill="#F5F7FA">• ACID &amp; Time Travel</text>
+
+
+    <path d="M 980 200 L 1005 200 M 998 195 L 1005 200 L 998 205" stroke="#E63946" stroke-width="2" fill="none" />
+
+
+    <rect x="1010" y="125" width="210" height="150" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="1010" y="125" width="210" height="4" rx="2" fill="#003366" />
+    <text x="1025" y="155" font-size="16" font-weight="bold" fill="#003366">5. SERVING &amp; ML</text>
+    <text x="1025" y="180" font-size="14" font-weight="bold" fill="#1D2A44">Trino &amp; Superset / ML</text>
+    <text x="1025" y="205" font-size="12" fill="#64748B">• Trino 476 SQL Query</text>
+    <text x="1025" y="225" font-size="12" fill="#64748B">• Superset Dashboard BI</text>
+    <text x="1025" y="245" font-size="12" fill="#64748B">• Spark MLlib Random Forest</text>
+  </g>
+
+
+  <g id="architecture-details-03" data-pptx-bounds="60 300 1160 330">
+
+    <rect x="60" y="300" width="365" height="320" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="60" y="300" width="365" height="4" rx="2" fill="#003366" />
+    <text x="80" y="335" font-size="18" font-weight="bold" fill="#003366">Tách biệt Lưu trữ &amp; Tính toán</text>
+    <text font-size="14" fill="#1D2A44" x="80" y="370">
+      • MinIO đóng vai trò S3 Storage độc lập
+      </text><text font-size="14" fill="#1D2A44" x="80" y="394"><tspan>giữ nguyên dữ liệu bảng và file metadata.</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="80" y="420"><tspan>• Spark và Trino cùng đọc/ghi thông qua</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="95" y="444"><tspan>chung một Iceberg REST Catalog endpoint.</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="80" y="470"><tspan>• Trino truy vấn trực tiếp Parquet files trên</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="95" y="494"><tspan>MinIO, không sao chép về relational DB.</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="80" y="520"><tspan>• Postgres chỉ lưu cấu hình metadata</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="95" y="544"><tspan>cho giao diện trực quan hóa Superset.</tspan>
+    </text><rect x="455" y="300" width="370" height="320" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="455" y="300" width="370" height="4" rx="2" fill="#2A9D8F" />
+    <text x="475" y="335" font-size="18" font-weight="bold" fill="#003366">Độ bền vững &amp; Khôi phục Lỗi</text>
+    <text font-size="14" fill="#1D2A44" x="475" y="370">
+      • SQLite Catalog chạy chế độ WAL với
+      </text><text font-size="14" fill="#1D2A44" x="490" y="394"><tspan>busy_timeout 30s xử lý đồng thời tốt.</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="475" y="420"><tspan>• Structured Streaming sử dụng FileLock</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="490" y="444"><tspan>đơn quyền writer trên từng namespace.</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="475" y="470"><tspan>• foreachBatch retry tự động: Nếu crash</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="490" y="494"><tspan>trước khi commit checkpoint, microbatch</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="490" y="518"><tspan>sẽ chạy lại MERGE idempotent an toàn.</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="475" y="544"><tspan>• Restart toàn bộ máy không làm mất</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="490" y="568"><tspan>checkpoint và không sinh bản ghi trùng.</tspan>
+    </text><rect x="855" y="300" width="365" height="320" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="855" y="300" width="365" height="4" rx="2" fill="#E63946" />
+    <text x="875" y="335" font-size="18" font-weight="bold" fill="#003366">Giao diện Phục vụ &amp; MLlib</text>
+    <text font-size="14" fill="#1D2A44" x="875" y="370">
+      • Spark MLlib Random Forest đọc dữ liệu
+      </text><text font-size="14" fill="#1D2A44" x="890" y="394"><tspan>từ snapshot cố định của bảng Gold.</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="875" y="420"><tspan>• Dự báo phát hành (operational forecast)</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="890" y="444"><tspan>và metrics đánh giá được ghi ngược</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="890" y="468"><tspan>trực tiếp vào catalog Iceberg.</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="875" y="494"><tspan>• Trino và Superset đọc được ngay bảng</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="890" y="518"><tspan>dự báo để đối sánh Forecast vs Actual</tspan>
+      </text><text font-size="14" fill="#1D2A44" x="890" y="542"><tspan>mà không cần ETL trung gian.</tspan>
+    </text></g>
+
+
+  <g id="footer-03" data-pptx-role="footer" data-pptx-bounds="60 640 1160 50">
+    <line x1="60" y1="640" x2="1220" y2="640" stroke="#E2E8F0" stroke-width="1" />
+    <text x="60" y="670" font-size="12" fill="#64748B">IT4931 — Big Data Lakehouse Project | Thiết kế kiến trúc Streaming Lakehouse tổng thể</text>
+    <text x="1220" y="670" font-size="12" font-weight="bold" fill="#003366" text-anchor="end">Slide 03 / 08</text>
+  </g>
+</svg>

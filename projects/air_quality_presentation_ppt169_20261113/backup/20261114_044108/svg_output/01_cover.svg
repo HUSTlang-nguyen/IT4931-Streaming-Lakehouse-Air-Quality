@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Be Vietnam Pro, Arial, sans-serif" data-pptx-page-role="cover">
+  <!-- Background -->
+  <rect id="bg-rect" width="1280" height="720" fill="#FFFFFF" data-pptx-role="background"/>
+
+  <!-- Decorative Top Accent Bar -->
+  <rect id="decor-bar-top" x="0" y="0" width="1280" height="8" fill="#003366" data-pptx-role="decoration"/>
+  <rect id="decor-bar-sub" x="0" y="8" width="320" height="4" fill="#E63946" data-pptx-role="decoration"/>
+
+  <!-- Main Cover Header -->
+  <g id="cover-header" data-pptx-role="header" data-pptx-bounds="60 60 1160 220">
+    <rect x="60" y="60" width="230" height="28" rx="4" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="72" y="79" font-size="12" font-weight="bold" fill="#003366" letter-spacing="1">ĐỒ ÁN MÔN HỌC IT4931 — BIG DATA</text>
+
+    <text x="60" y="130" font-size="32" font-weight="bold" fill="#003366">
+      Streaming Lakehouse Giám sát &amp; Dự báo
+      <tspan x="60" dy="44">Chất lượng Không khí Hà Nội</tspan>
+    </text>
+
+    <text x="60" y="210" font-size="20" fill="#1D2A44">
+      Thu thập thời gian thực, lưu trữ Medallion trên Apache Iceberg và dự báo nồng độ PM2.5
+    </text>
+    <line x1="60" y1="235" x2="200" y2="235" stroke="#E63946" stroke-width="3"/>
+  </g>
+
+  <!-- Middle Pillar Cards -->
+  <g id="cover-pillars" data-pptx-bounds="60 300 1160 250">
+    <!-- Card 1: Streaming Ingestion -->
+    <rect x="60" y="300" width="360" height="240" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="60" y="300" width="360" height="6" rx="3" fill="#003366"/>
+    <text x="85" y="340" font-size="20" font-weight="bold" fill="#003366">1. Streaming Pipeline</text>
+    <text x="85" y="375" font-size="14" fill="#64748B">Thu thập &amp; Phân phối</text>
+    <text x="85" y="410" font-size="16" fill="#1D2A44">
+      • Nguồn OpenAQ v3 (ĐHBK &amp; Nhân Chính)
+      <tspan x="85" dy="28">• Apache Kafka 3.9.1 (2 partitions)</tspan>
+      <tspan x="85" dy="28">• PySpark Structured Streaming vi-lô</tspan>
+      <tspan x="85" dy="28">• Phục hồi lỗi &amp; Checkpoint SQLite</tspan>
+    </text>
+
+    <!-- Card 2: Lakehouse Storage -->
+    <rect x="460" y="300" width="360" height="240" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="460" y="300" width="360" height="6" rx="3" fill="#2A9D8F"/>
+    <text x="485" y="340" font-size="20" font-weight="bold" fill="#003366">2. Iceberg Lakehouse</text>
+    <text x="485" y="375" font-size="14" fill="#64748B">Kiến trúc Medallion</text>
+    <text x="485" y="410" font-size="16" fill="#1D2A44">
+      • Bronze: Dữ liệu thô nguyên bản
+      <tspan x="485" dy="28">• Silver: Chuẩn hóa &amp; MERGE dedup</tspan>
+      <tspan x="485" dy="28">• Gold: Tổng hợp giờ/ngày &amp; độ tươi</tspan>
+      <tspan x="485" dy="28">• MinIO S3 + REST Catalog (WAL)</tspan>
+    </text>
+
+    <!-- Card 3: Analytics & ML -->
+    <rect x="860" y="300" width="360" height="240" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="860" y="300" width="360" height="6" rx="3" fill="#E63946"/>
+    <text x="885" y="340" font-size="20" font-weight="bold" fill="#003366">3. Serving &amp; Dự báo</text>
+    <text x="885" y="375" font-size="14" fill="#64748B">Phân tích &amp; Học máy</text>
+    <text x="885" y="410" font-size="16" fill="#1D2A44">
+      • Trino 476 truy vấn bảng Iceberg
+      <tspan x="885" dy="28">• Apache Superset Dashboard 8 charts</tspan>
+      <tspan x="885" dy="28">• Spark MLlib Random Forest t+1</tspan>
+      <tspan x="885" dy="28">• Đối soát Persistence baseline</tspan>
+    </text>
+  </g>
+
+  <!-- Cover Footer -->
+  <g id="cover-footer" data-pptx-role="footer" data-pptx-bounds="60 580 1160 90">
+    <line x1="60" y1="580" x2="1220" y2="580" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="60" y="620" font-size="14" font-weight="bold" fill="#003366">Trường Công nghệ Thông tin &amp; Truyền thông (SOICT) — Đại học Bách khoa Hà Nội</text>
+    <text x="60" y="645" font-size="12" fill="#64748B">Học kỳ 2026.1 | Đồ án Kỹ thuật Dữ liệu lớn | Môi trường: Docker Compose &amp; PySpark Local</text>
+    <text x="1220" y="630" font-size="12" font-weight="bold" fill="#003366" text-anchor="end">Slide 01 / 08</text>
+  </g>
+</svg>

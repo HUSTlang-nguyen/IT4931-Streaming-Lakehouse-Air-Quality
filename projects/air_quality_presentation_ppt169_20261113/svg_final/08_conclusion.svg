@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Be Vietnam Pro, Arial, sans-serif" data-pptx-page-role="content">
+
+  <rect id="bg-rect-08" width="1280" height="720" fill="#FFFFFF" data-pptx-role="background" />
+
+
+  <g id="header-08" data-pptx-role="header" data-pptx-bounds="60 40 1160 80">
+    <text x="60" y="55" font-size="12" font-weight="bold" fill="#64748B" letter-spacing="1">TỔNG KẾT &amp; HƯỚNG PHÁT TRIỂN</text>
+    <text x="60" y="90" font-size="32" font-weight="bold" fill="#003366">Tổng kết Đồ án &amp; Đóng góp Kỹ thuật</text>
+    <line x1="60" y1="108" x2="160" y2="108" stroke="#E63946" stroke-width="3" />
+  </g>
+
+
+  <g id="summary-pillars-08" data-pptx-bounds="60 130 1160 490">
+
+    <rect x="60" y="130" width="365" height="480" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="60" y="130" width="365" height="6" rx="3" fill="#003366" />
+    <text x="85" y="170" font-size="18" font-weight="bold" fill="#003366">1. Thành quả Kỹ thuật Đạt được</text>
+
+    <rect x="85" y="195" width="315" height="60" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="100" y="220" font-size="14" font-weight="bold" fill="#2A9D8F">Kiến trúc Lakehouse Hoàn chỉnh</text>
+    <text x="100" y="240" font-size="12" fill="#64748B">Kafka → PySpark → Iceberg/MinIO → Trino</text>
+
+    <rect x="85" y="270" width="315" height="60" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="100" y="295" font-size="14" font-weight="bold" fill="#2A9D8F">100% Kiểm thử Tự động Đạt</text>
+    <text x="100" y="315" font-size="12" fill="#64748B">25 Unit tests + 14 Spark Integration tests pass</text>
+
+    <rect x="85" y="345" width="315" height="60" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="100" y="370" font-size="14" font-weight="bold" fill="#2A9D8F">Toàn vẹn Dữ liệu 180 Ngày</text>
+    <text x="100" y="390" font-size="12" fill="#64748B">202.041 bản ghi thực tế; 0 duplicate sau restart</text>
+
+    <rect x="85" y="420" width="315" height="60" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="100" y="445" font-size="14" font-weight="bold" fill="#2A9D8F">Vận hành Tiết kiệm (~8 GiB RAM)</text>
+    <text x="100" y="465" font-size="12" fill="#64748B">Cụm phân tán tối ưu hóa trên máy đơn local</text>
+
+    <text font-size="13" fill="#1D2A44" x="85" y="525">
+      Đóng gói trọn gói với bộ 7 bài lab
+      </text><text font-size="13" fill="#1D2A44" x="85" y="545"><tspan>thực hành giáo trình và CLI điều khiển</tspan>
+      </text><text font-size="13" fill="#1D2A44" x="85" y="565"><tspan>đồng nhất air_quality.cli.</tspan>
+    </text><rect x="455" y="130" width="370" height="480" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="455" y="130" width="370" height="6" rx="3" fill="#2A9D8F" />
+    <text x="480" y="170" font-size="18" font-weight="bold" fill="#003366">2. Bài học Thiết kế Hệ thống</text>
+
+    <text x="480" y="210" font-size="14" font-weight="bold" fill="#1D2A44">• Tôn trọng Tính chân thực Nguồn:</text>
+    <text font-size="13" fill="#64748B" x="495" y="235">
+      Tuyệt đối giữ nguyên NULL cho missing values;
+      </text><text font-size="13" fill="#64748B" x="495" y="253"><tspan>không tự ý điền số 0 làm sai lệch đồ thị &amp; ML.</tspan>
+    </text><text x="480" y="280" font-size="14" font-weight="bold" fill="#1D2A44">• Sức mạnh của Medallion + MERGE:</text>
+    <text font-size="13" fill="#64748B" x="495" y="305">
+      Giải quyết triệt để bài toán late arrival và
+      </text><text font-size="13" fill="#64748B" x="495" y="323"><tspan>idempotency mà không dựa dẫm vào watermark.</tspan>
+    </text><text x="480" y="350" font-size="14" font-weight="bold" fill="#1D2A44">• Tính khách quan trong Khoa học Dữ liệu:</text>
+    <text font-size="13" fill="#64748B" x="495" y="375">
+      Đo lường trung thực trên cùng tập mẫu test;
+      </text><text font-size="13" fill="#64748B" x="495" y="393"><tspan>báo cáo đúng thực tế RF chưa vượt baseline ở</tspan>
+      </text><text font-size="13" fill="#64748B" x="495" y="411"><tspan>trạm Nhân Chính thay vì bịa số liệu làm đẹp.</tspan>
+    </text><text x="480" y="440" font-size="14" font-weight="bold" fill="#1D2A44">• Khả năng Tái hiện (Reproducibility):</text>
+    <text font-size="13" fill="#64748B" x="495" y="465">
+      Tất cả kết quả đều lưu vết bằng mã băm SHA256,
+      </text><text font-size="13" fill="#64748B" x="495" y="483"><tspan>snapshot IDs và báo cáo nghiệm thu JSON.</tspan>
+    </text><rect x="855" y="130" width="365" height="480" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="855" y="130" width="365" height="6" rx="3" fill="#E63946" />
+    <text x="880" y="170" font-size="18" font-weight="bold" fill="#003366">3. Hướng Mở rộng Tiềm năng</text>
+
+    <text x="880" y="210" font-size="14" font-weight="bold" fill="#1D2A44">• Mở rộng Mạng lưới Quan trắc:</text>
+    <text font-size="12" fill="#64748B" x="895" y="235">
+      Kết nối thêm các trạm quan trắc quốc gia
+      </text><text font-size="12" fill="#64748B" x="895" y="253"><tspan>và tích hợp thêm dữ liệu khí tượng (nhiệt độ, ẩm).</tspan>
+    </text><text x="880" y="280" font-size="14" font-weight="bold" fill="#1D2A44">• Mở rộng Chỉ số Ô nhiễm Khí quyển:</text>
+    <text font-size="12" fill="#64748B" x="895" y="305">
+      Bổ sung pipeline cho NO2, SO2, CO, O3
+      </text><text font-size="12" fill="#64748B" x="895" y="323"><tspan>và tính toán chỉ số chất lượng không khí VN-AQI.</tspan>
+    </text><text x="880" y="350" font-size="14" font-weight="bold" fill="#1D2A44">• Nâng cấp Mô hình Học máy:</text>
+    <text font-size="12" fill="#64748B" x="895" y="375">
+      Thử nghiệm các kiến trúc Deep Learning chuỗi
+      </text><text font-size="12" fill="#64748B" x="895" y="393"><tspan>thời gian như LSTM, GRU hoặc PatchTST.</tspan>
+    </text><text x="880" y="420" font-size="14" font-weight="bold" fill="#1D2A44">• Triển khai Production Kubernetes:</text>
+    <text font-size="12" fill="#64748B" x="895" y="445">
+      Đưa cụm dịch vụ lên Kubernetes (K8s) với
+      </text><text font-size="12" fill="#64748B" x="895" y="463"><tspan>Kafka cluster và Spark on K8s có độ sẵn sàng cao.</tspan>
+    </text><rect x="880" y="500" width="315" height="85" rx="6" fill="#003366" />
+    <text x="895" y="525" font-size="13" font-weight="bold" fill="#FFFFFF">MÃ NGUỒN DỰ ÁN TRÊN GITHUB</text>
+    <text x="895" y="550" font-size="11" fill="#2A9D8F">github.com/HUSTlang-nguyen/</text>
+    <text x="895" y="568" font-size="11" fill="#FFFFFF">IT4931-Streaming-Lakehouse-Air-Quality</text>
+  </g>
+
+
+  <g id="footer-08" data-pptx-role="footer" data-pptx-bounds="60 640 1160 50">
+    <line x1="60" y1="640" x2="1220" y2="640" stroke="#E2E8F0" stroke-width="1" />
+    <text x="60" y="670" font-size="12" fill="#64748B">IT4931 — Big Data Lakehouse Project | Báo cáo hoàn tất đồ án kỹ thuật dữ liệu lớn</text>
+    <text x="1220" y="670" font-size="12" font-weight="bold" fill="#003366" text-anchor="end">Slide 08 / 08</text>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Be Vietnam Pro, Arial, sans-serif" data-pptx-page-role="content">
+  <!-- Background -->
+  <rect id="bg-rect-02" width="1280" height="720" fill="#FFFFFF" data-pptx-role="background"/>
+
+  <!-- Header -->
+  <g id="header-02" data-pptx-role="header" data-pptx-bounds="60 40 1160 80">
+    <text x="60" y="55" font-size="12" font-weight="bold" fill="#64748B" letter-spacing="1">BỐI CẢNH &amp; THÁCH THỨC HỆ THỐNG</text>
+    <text x="60" y="90" font-size="32" font-weight="bold" fill="#003366">Bài toán Kỹ thuật &amp; Thách thức Dữ liệu lớn</text>
+    <line x1="60" y1="108" x2="160" y2="108" stroke="#E63946" stroke-width="3"/>
+  </g>
+
+  <!-- 4 Problem Cards (2x2 Grid) -->
+  <g id="grid-cards-02" data-pptx-bounds="60 130 1160 490">
+    <!-- Top Left Card -->
+    <rect x="60" y="130" width="565" height="230" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="60" y="130" width="565" height="4" rx="2" fill="#003366"/>
+    <text x="85" y="165" font-size="18" font-weight="bold" fill="#003366">1. Quy mô &amp; Tính liên tục (Volume &amp; Velocity)</text>
+    <text x="85" y="195" font-size="14" fill="#1D2A44">
+      • Nguồn dữ liệu OpenAQ v3 gồm 4 cảm biến PM2.5/PM10 tại 2 điểm quan trắc:
+      <tspan x="100" dy="24">- Trạm ĐHBK Hà Nội (Sensors 13502154 &amp; 13502152)</tspan>
+      <tspan x="100" dy="24">- CV Nhân Chính (Sensors 13502151 &amp; 13502153)</tspan>
+      <tspan x="85" dy="26">• Khối lượng 180 ngày lịch sử: 202.041 bản ghi raw &amp; hourly thu thập an toàn.</tspan>
+      <tspan x="85" dy="24">• Tỷ lệ dữ liệu nguồn khả dụng: 91,6% – 94,0%; chu kỳ polling 300s, overlap 24h.</tspan>
+    </text>
+
+    <!-- Top Right Card -->
+    <rect x="655" y="130" width="565" height="230" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="655" y="130" width="565" height="4" rx="2" fill="#E63946"/>
+    <text x="680" y="165" font-size="18" font-weight="bold" fill="#003366">2. Thách thức Ngữ nghĩa Khoảng đo (Interval)</text>
+    <text x="680" y="195" font-size="14" fill="#1D2A44">
+      • Mâu thuẫn cadence: Timestamp bản ghi cách nhau 5 phút nhưng reported
+      <tspan x="695" dy="24">interval trong payload lại là 1 giờ (reported_interval = 1h).</tspan>
+      <tspan x="680" dy="26">• Quyết định thiết kế nghiêm ngặt: Tuyệt đối không tự tính trung bình raw 5 phút</tspan>
+      <tspan x="695" dy="24">khi bản chất vật lý chưa rõ; dùng trực tiếp giá trị mean từ endpoint /hours.</tspan>
+      <tspan x="680" dy="26">• Tuân thủ hợp đồng dữ liệu chuẩn xác, không tạo số đo ảo gây sai lệch.</tspan>
+    </text>
+
+    <!-- Bottom Left Card -->
+    <rect x="60" y="380" width="565" height="240" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="60" y="380" width="565" height="4" rx="2" fill="#2A9D8F"/>
+    <text x="85" y="415" font-size="18" font-weight="bold" fill="#003366">3. Khoảng trống &amp; Dữ liệu đến muộn (Late Data)</text>
+    <text x="85" y="445" font-size="14" fill="#1D2A44">
+      • Mất mát dữ liệu thực tế: Tồn tại gap dài tới 87 giờ liên tục không có tín hiệu.
+      <tspan x="85" dy="24">• Xử lý missing values: Giữ nguyên NULL trên grid thời gian, không điền số 0</tspan>
+      <tspan x="100" dy="24">bừa bãi tránh hiểu nhầm chất lượng không khí sạch hoàn hảo.</tspan>
+      <tspan x="85" dy="26">• Late arrivals &amp; corrections: MERGE idempotent cập nhật observation mới nhất</tspan>
+      <tspan x="100" dy="24">và tái tính toán Gold atomic đảm bảo tính nhất quán.</tspan>
+    </text>
+
+    <!-- Bottom Right Card -->
+    <rect x="655" y="380" width="565" height="240" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="655" y="380" width="565" height="4" rx="2" fill="#003366"/>
+    <text x="680" y="415" font-size="18" font-weight="bold" fill="#003366">4. Tối ưu Hạ tầng &amp; Ngân sách RAM (~8 GiB)</text>
+    <text x="680" y="445" font-size="14" fill="#1D2A44">
+      • Bài toán tài nguyên: Vận hành toàn bộ hệ thống phân tán đa dịch vụ trên 1 máy
+      <tspan x="695" dy="24">trạm cá nhân phục vụ học tập, giới hạn nghiêm ngặt trong 8 GiB RAM.</tspan>
+      <tspan x="680" dy="26">• Phân tách tải thông minh: Spark local[2] xử lý thật trong Docker container;</tspan>
+      <tspan x="695" dy="24">dừng processor khi chạy train/benchmark để tránh vượt ngưỡng bộ nhớ.</tspan>
+      <tspan x="680" dy="26">• Kiểm chứng 100%: Code thực thi có log và artifact kiểm chứng, không giả lập.</tspan>
+    </text>
+  </g>
+
+  <!-- Footer -->
+  <g id="footer-02" data-pptx-role="footer" data-pptx-bounds="60 640 1160 50">
+    <line x1="60" y1="640" x2="1220" y2="640" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="60" y="670" font-size="12" fill="#64748B">IT4931 — Big Data Lakehouse Project | Bối cảnh kỹ thuật và ràng buộc bài toán</text>
+    <text x="1220" y="670" font-size="12" font-weight="bold" fill="#003366" text-anchor="end">Slide 02 / 08</text>
+  </g>
+</svg>

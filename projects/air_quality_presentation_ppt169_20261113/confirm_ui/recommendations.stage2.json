@@ -1,0 +1,169 @@
+{
+  "stage": "stage2",
+  "lang": "vi",
+  "primary_language": "vi-VN",
+  "selection_sha256": "44ff0fd5c36f7a86c203def8eaabe2176dadb9d8e010e0708134f052a16f9a88",
+  "recommend": {
+    "delivery_purpose": "balanced",
+    "mode": "custom",
+    "visual_style": "custom",
+    "image_strategy": "custom",
+    "image_usage": [
+      "provided",
+      "placeholder"
+    ],
+    "generation_mode": "continuous"
+  },
+  "page_count": {
+    "value": "8-10"
+  },
+  "image_notes": {
+    "value": "Ưu tiên sơ đồ kiến trúc Lakehouse, biểu đồ dashboard Superset và các snippet code trích xuất từ source thực tế."
+  },
+  "proactive_speaker_notes": {
+    "value": true
+  },
+  "proactive_custom_animations": {
+    "value": false
+  },
+  "proactive_narration_audio": {
+    "value": false
+  },
+  "refine_spec": {
+    "value": false
+  },
+  "design_spec_depth": {
+    "value": "complete"
+  },
+  "design_directions": {
+    "selected": 0,
+    "candidates": [
+      {
+        "id": "technical-academic",
+        "name": "Học thuật Kỹ thuật",
+        "note": "Phong cách chuẩn mực, sắc sảo, tối ưu cho báo cáo kỹ thuật và đồ án Big Data.",
+        "mode": "custom",
+        "mode_behavior": "Cấu trúc kim tự tháp (pyramid): Nêu bật vấn đề chất lượng không khí, luận điểm kiến trúc Streaming Lakehouse, chứng minh bằng bằng chứng kỹ thuật và kết luận.",
+        "visual_style": "custom",
+        "visual_style_behavior": "Swiss minimal kết hợp typography sắc nét, lưới layout kỷ luật, phân tách rõ ràng giữa code blocks, bảng biểu số liệu và sơ đồ.",
+        "icons": "tabler-outline",
+        "color": {
+          "name": "Xanh ĐHBK & Bạc Kỹ thuật",
+          "palette": {
+            "background": "#FFFFFF",
+            "secondary_bg": "#F5F7FA",
+            "primary": "#003366",
+            "accent": "#E63946",
+            "secondary_accent": "#2A9D8F",
+            "body_text": "#1D2A44"
+          }
+        },
+        "typography": {
+          "name": "Be Vietnam Pro + Arial",
+          "heading": {
+            "primary": "Be Vietnam Pro",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body": {
+            "primary": "Be Vietnam Pro",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body_size": 16
+        },
+        "image_strategy": {
+          "name": "Sơ đồ kỹ thuật & Bằng chứng",
+          "rendering": "custom",
+          "visual": "Sơ đồ kiến trúc phẳng rõ ràng, biểu đồ Superset và code snippets.",
+          "mood": "Độ tin cậy cao, học thuật, thực tế và chính xác.",
+          "behavior": "Tập trung vào tính chân thực của dữ liệu và hệ thống thực tế đã chạy."
+        }
+      },
+      {
+        "id": "modern-tech-data",
+        "name": "Dữ liệu Hiện đại",
+        "note": "Tone màu công nghệ tương phản, làm nổi bật các luồng dữ liệu streaming thời gian thực.",
+        "mode": "custom",
+        "mode_behavior": "Dẫn dắt theo luồng dữ liệu thời gian thực (End-to-End Flow): Từ nguồn OpenAQ qua Kafka đến Spark, Iceberg và Superset.",
+        "visual_style": "custom",
+        "visual_style_behavior": "Phẳng hiện đại (Flat Tech), sử dụng các card thông số KPI nổi bật trên nền sáng nhã nhặn.",
+        "icons": "tabler-outline",
+        "color": {
+          "name": "Công nghệ Dữ liệu (Lakehouse Slate)",
+          "palette": {
+            "background": "#FFFFFF",
+            "secondary_bg": "#F0F4F8",
+            "primary": "#0F172A",
+            "accent": "#0284C7",
+            "secondary_accent": "#10B981",
+            "body_text": "#334155"
+          }
+        },
+        "typography": {
+          "name": "Inter + Arial",
+          "heading": {
+            "primary": "Inter",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body": {
+            "primary": "Inter",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body_size": 16
+        },
+        "image_strategy": {
+          "name": "Card số liệu và Pipeline Visual",
+          "rendering": "custom",
+          "visual": "Biểu đồ trực quan hóa dữ liệu đo đạc thực tế và sơ đồ kiến trúc.",
+          "mood": "Năng động, định hướng công nghệ cao và chuyên nghiệp.",
+          "behavior": "Làm nổi bật các chỉ số throughput, record count và độ trễ streaming."
+        }
+      },
+      {
+        "id": "paper-ink-minimalist",
+        "name": "Tối giản Paper & Ink",
+        "note": "Thanh lịch, trang nhã theo phong cách bài báo khoa học, tập trung cao độ vào nội dung và độ chuẩn xác.",
+        "mode": "custom",
+        "mode_behavior": "Cấu trúc nghiên cứu khoa học: Đặt vấn đề, phương pháp luận (Lakehouse & ML), kết quả thực nghiệm và đối chiếu kiểm chứng.",
+        "visual_style": "custom",
+        "visual_style_behavior": "Nền ngà nhẹ nhàng, đường kẻ mảnh thanh lịch, typography trung tính, tạo cảm giác một báo cáo nghiên cứu cao cấp.",
+        "icons": "tabler-outline",
+        "color": {
+          "name": "Giấy ngà & Mực than",
+          "palette": {
+            "background": "#FAF8F5",
+            "secondary_bg": "#EFECE6",
+            "primary": "#1E2022",
+            "accent": "#C84B31",
+            "secondary_accent": "#2D6187",
+            "body_text": "#2B2B2B"
+          }
+        },
+        "typography": {
+          "name": "Be Vietnam Pro + Arial",
+          "heading": {
+            "primary": "Be Vietnam Pro",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body": {
+            "primary": "Be Vietnam Pro",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body_size": 16
+        },
+        "image_strategy": {
+          "name": "Minh họa biên tập & Bảng dữ liệu sạch",
+          "rendering": "custom",
+          "visual": "Bảng dữ liệu định dạng rõ ràng, sơ đồ monochrome với điểm nhấn màu ấm cho các thành phần then chốt.",
+          "mood": "Nghiêm túc, thanh lịch và trọng tâm học thuật.",
+          "behavior": "Tối đa hóa không gian đọc và độ rõ ràng của từng phương trình, metric và đoạn mã nguồn."
+        }
+      }
+    ]
+  }
+}

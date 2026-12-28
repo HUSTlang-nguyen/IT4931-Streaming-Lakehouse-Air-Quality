@@ -1,0 +1,36 @@
+{
+  "stage": "stage1",
+  "lang": "vi",
+  "primary_language": "vi-VN",
+  "recommend": {
+    "canvas": "ppt169"
+  },
+  "audience": {
+    "value": "Giảng viên và hội đồng chấm đồ án môn học Big Data (IT4931 - HUST)"
+  },
+  "communication_intent": {
+    "value": "Báo cáo tiến độ và kết quả triển khai toàn diện hệ thống Streaming Lakehouse chất lượng không khí, làm rõ các quyết định kỹ thuật, kiến trúc Medallion và mô hình dự báo MLlib."
+  },
+  "audience_outcome": {
+    "value": "Hội đồng đánh giá cao tính chặt chẽ của pipeline, khả năng xử lý late data/dedup, việc áp dụng đúng công nghệ Big Data (Kafka, Spark, Iceberg, Trino) và phương pháp đánh giá ML trung thực."
+  },
+  "core_message": {
+    "value": "Hệ thống Streaming Lakehouse kết hợp PySpark, Iceberg và Spark MLlib đã vận hành thành công trên dữ liệu thực tế tại Hà Nội, đảm bảo tính toàn vẹn dữ liệu và chứng minh năng lực kiến trúc Big Data hoàn chỉnh."
+  },
+  "delivery_context": {
+    "value": "Thuyết trình trực tiếp khoảng 10–15 phút kèm slide trình chiếu và phiên hỏi đáp kỹ thuật với hội đồng."
+  },
+  "artifact_afterlife": {
+    "value": "Tài liệu lưu trữ đồ án, slide bảo vệ học phần IT4931 và tài liệu tham khảo cho các bài thực hành Big Data."
+  },
+  "content_divergence": {
+    "value": ""
+  },
+  "template_options": {
+    "schema_version": 1,
+    "phase": "template",
+    "lang": "vi",
+    "explicit_workspace_roots": [],
+    "default_mode": "free_design"
+  }
+}

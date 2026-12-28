@@ -1,0 +1,4 @@
+Về bài toán học máy, nhóm xây dựng mô hình Random Forest Regression trên Spark MLlib để dự báo nồng độ PM2.5 trước 1 giờ (t+1):
+Đặc trưng đầu vào gồm nồng độ hiện tại, các độ trễ nhân quả lag 1, 2, 3, 24 giờ và chu kỳ giờ trong ngày. Chúng em thực hiện Inner Join theo đúng mốc thời gian thực để loại bỏ tự nhiên các điểm khuyết dữ liệu, tuyệt đối không lấy dòng kề trước gây rò rỉ.
+Dữ liệu được chia theo trục thời gian 70% Train, 15% Validation và 15% Test tương lai, có boundary purge loại bỏ nhãn vượt biên.
+Kết quả đánh giá trên cùng tập mẫu test: Tại ĐHBK, Random Forest đạt MAE 11.39 (cải thiện so với Persistence 11.75); tại Nhân Chính, Persistence baseline đạt kết quả tốt hơn. Nhóm báo cáo trung thực kết quả thực tế, tuân thủ nguyên tắc khách quan của khoa học dữ liệu.

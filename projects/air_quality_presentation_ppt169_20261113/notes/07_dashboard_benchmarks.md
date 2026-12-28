@@ -1,0 +1,3 @@
+Trên tầng khai thác và phân tích:
+Dashboard Superset gồm 8 biểu đồ trực quan hóa toàn diện: từ diễn biến thời gian thực, bản đồ vị trí trạm, chu kỳ phân phối theo giờ cho đến thước đo SLA chất lượng dữ liệu và so sánh Forecast vs Actual.
+Đồng thời, nhóm đã thực hiện bài đo lường thực nghiệm Iceberg Compaction trên hơn 202.000 dòng dữ liệu thật: Kỹ thuật gom file nhỏ (bin-packing) đã giảm số lượng file từ 28 xuống 7 files (giảm 75%), dung lượng lưu trữ giảm 1.2 MB. Tính năng Partition Pruning giúp truy vấn tháng 7 chỉ quét đúng 1 file thay vì 4 files. Khả năng Time Travel qua Spark và Trino đều trả về kết quả khớp tuyệt đối 100%.

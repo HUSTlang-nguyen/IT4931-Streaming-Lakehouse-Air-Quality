@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Be Vietnam Pro, Arial, sans-serif" data-pptx-page-role="content">
+  <!-- Background -->
+  <rect id="bg-rect-06" width="1280" height="720" fill="#FFFFFF" data-pptx-role="background"/>
+
+  <!-- Header -->
+  <g id="header-06" data-pptx-role="header" data-pptx-bounds="60 40 1160 80">
+    <text x="60" y="55" font-size="12" font-weight="bold" fill="#64748B" letter-spacing="1">MACHINE LEARNING VỚI SPARK MLLIB</text>
+    <text x="60" y="90" font-size="32" font-weight="bold" fill="#003366">Dự báo PM2.5 Bằng Spark MLlib &amp; Đánh giá Khách quan</text>
+    <line x1="60" y1="108" x2="160" y2="108" stroke="#E63946" stroke-width="3"/>
+  </g>
+
+  <!-- Left: Feature Engineering & Time-Series Split -->
+  <g id="features-and-split-06" data-pptx-bounds="60 125 560 500">
+    <!-- Top Features Card -->
+    <rect x="60" y="125" width="560" height="235" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="60" y="125" width="560" height="4" rx="2" fill="#003366"/>
+    <text x="85" y="155" font-size="17" font-weight="bold" fill="#003366">Đặc trưng Nhân quả &amp; Chống Rò rỉ Dữ liệu</text>
+    <text x="85" y="185" font-size="14" fill="#1D2A44">
+      • Vector đặc trưng (6 features):
+      <tspan x="100" dy="22">- current_value: Nồng độ PM2.5 mốc thời gian hiện tại (t)</tspan>
+      <tspan x="100" dy="22">- lag_1, lag_2, lag_3, lag_24: Trễ 1, 2, 3 và 24 giờ trước đó</tspan>
+      <tspan x="100" dy="22">- hour_of_day: Chu kỳ giờ trong ngày theo giờ VN (0 – 23)</tspan>
+      <tspan x="85" dy="26">• Inner Join theo timestamp thực: Nếu gặp khoảng trống (gap), mẫu</tspan>
+      <tspan x="100" dy="22">bị loại bỏ tự nhiên, không kéo bừa dòng trước làm lag.</tspan>
+      <tspan x="85" dy="24">• Nhãn dự báo t+1: Tách biệt hoàn toàn, không đi vào feature vector.</tspan>
+    </text>
+
+    <!-- Bottom Split Card -->
+    <rect x="60" y="375" width="560" height="250" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="60" y="375" width="560" height="4" rx="2" fill="#2A9D8F"/>
+    <text x="85" y="405" font-size="17" font-weight="bold" fill="#003366">Phân chia Tập Huấn luyện &amp; Ranh giới Thời gian</text>
+    <text x="85" y="435" font-size="14" fill="#1D2A44">
+      • Time-Series Split 70 / 15 / 15:
+      <tspan x="100" dy="22">- Train (70%): Dùng để fit model và chuẩn hóa</tspan>
+      <tspan x="100" dy="22">- Validation (15%): Dùng để tune maxDepth (chọn depth = 8)</tspan>
+      <tspan x="100" dy="22">- Test (15% tương lai): Đánh giá cuối cùng, không tham gia tune</tspan>
+      <tspan x="85" dy="26">• Boundary Purge: Loại bỏ hoàn toàn các nhãn vượt ranh giới thời gian.</tspan>
+      <tspan x="85" dy="24">• Operational Check: Chỉ dự báo khi dữ liệu sẵn có trước thời điểm phát hành</tspan>
+      <tspan x="100" dy="22">(inputs_available_at &lt;= issued_at), ngăn chặn nhìn thấy tương lai.</tspan>
+    </text>
+  </g>
+
+  <!-- Right Top: Evaluation Table -->
+  <g id="eval-table-06" data-pptx-bounds="645 125 575 255">
+    <rect x="645" y="125" width="575" height="255" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="645" y="125" width="575" height="4" rx="2" fill="#E63946"/>
+    <text x="670" y="155" font-size="17" font-weight="bold" fill="#003366">Kết quả Thực tế: Random Forest vs Persistence</text>
+
+    <!-- Table Header -->
+    <rect x="670" y="175" width="525" height="28" fill="#003366" rx="4"/>
+    <text x="680" y="194" font-size="12" font-weight="bold" fill="#FFFFFF">Trạm Quan trắc</text>
+    <text x="800" y="194" font-size="12" font-weight="bold" fill="#FFFFFF">Mẫu (n)</text>
+    <text x="870" y="194" font-size="12" font-weight="bold" fill="#FFFFFF">Mô hình</text>
+    <text x="980" y="194" font-size="12" font-weight="bold" fill="#FFFFFF">MAE (µg/m³)</text>
+    <text x="1100" y="194" font-size="12" font-weight="bold" fill="#FFFFFF">RMSE</text>
+
+    <!-- Row 1: ĐHBK RF -->
+    <text x="680" y="225" font-size="13" font-weight="bold" fill="#1D2A44">ĐHBK Hà Nội</text>
+    <text x="800" y="225" font-size="13" fill="#64748B">555</text>
+    <text x="870" y="225" font-size="13" font-weight="bold" fill="#003366">Random Forest</text>
+    <text x="980" y="225" font-size="13" font-weight="bold" fill="#2A9D8F">11,3942</text>
+    <text x="1100" y="225" font-size="13" fill="#1D2A44">16,6638</text>
+
+    <!-- Row 2: ĐHBK Persistence -->
+    <text x="680" y="250" font-size="13" fill="#64748B">(ID 13502154)</text>
+    <text x="800" y="250" font-size="13" fill="#64748B">555</text>
+    <text x="870" y="250" font-size="13" fill="#64748B">Persistence</text>
+    <text x="980" y="250" font-size="13" fill="#64748B">11,7468</text>
+    <text x="1100" y="250" font-size="13" fill="#64748B">15,0972</text>
+
+    <line x1="670" y1="262" x2="1195" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+
+    <!-- Row 3: Nhân Chính RF -->
+    <text x="680" y="285" font-size="13" font-weight="bold" fill="#1D2A44">CV Nhân Chính</text>
+    <text x="800" y="285" font-size="13" fill="#64748B">649</text>
+    <text x="870" y="285" font-size="13" font-weight="bold" fill="#003366">Random Forest</text>
+    <text x="980" y="285" font-size="13" fill="#1D2A44">6,7809</text>
+    <text x="1100" y="285" font-size="13" fill="#1D2A44">9,4208</text>
+
+    <!-- Row 4: Nhân Chính Persistence -->
+    <text x="680" y="310" font-size="13" fill="#64748B">(ID 13502151)</text>
+    <text x="800" y="310" font-size="13" fill="#64748B">649</text>
+    <text x="870" y="310" font-size="13" fill="#64748B">Persistence</text>
+    <text x="980" y="310" font-size="13" font-weight="bold" fill="#2A9D8F">5,7281</text>
+    <text x="1100" y="310" font-size="13" fill="#1D2A44">7,2831</text>
+
+    <text x="670" y="348" font-size="12" font-style="italic" fill="#64748B">
+      * Đo lường cùng tập test: RF giảm MAE tại ĐHBK
+      <tspan x="670" dy="16">nhưng Persistence tối ưu hơn tại Nhân Chính.</tspan>
+    </text>
+  </g>
+
+  <!-- Right Bottom: Code Snippet -->
+  <g id="code-snippet-06" data-pptx-bounds="645 395 575 230">
+    <rect x="645" y="395" width="575" height="230" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+    <text x="665" y="425" font-size="13" font-weight="bold" fill="#38BDF8">Trích đoạn Code ML: Đánh giá cùng tập mẫu (model.py)</text>
+    <text x="665" y="455" font-size="12" font-family="Consolas, monospace" fill="#F8FAFC">
+      def regression_metrics(frame: DataFrame, prediction: str) -&gt; dict:
+      <tspan x="685" dy="20">"""Một aggregation tính MAE/RMSE; từ chối mẫu rỗng."""</tspan>
+      <tspan x="685" dy="20">error = F.col(prediction) - F.col("label")</tspan>
+      <tspan x="685" dy="20">row = frame.agg(</tspan>
+      <tspan x="705" dy="18">  F.count("*").alias("n"),</tspan>
+      <tspan x="705" dy="18">  F.avg(F.abs(error)).alias("mae"),</tspan>
+      <tspan x="705" dy="18">  F.sqrt(F.avg(error * error)).alias("rmse")</tspan>
+      <tspan x="685" dy="18">).first()</tspan>
+      <tspan x="685" dy="18">return {"n": row.n, "mae": row.mae, "rmse": row.rmse}</tspan>
+    </text>
+  </g>
+
+  <!-- Footer -->
+  <g id="footer-06" data-pptx-role="footer" data-pptx-bounds="60 640 1160 50">
+    <line x1="60" y1="640" x2="1220" y2="640" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="60" y="670" font-size="12" fill="#64748B">IT4931 — Big Data Lakehouse Project | Mô hình học máy Random Forest và đánh giá khách quan</text>
+    <text x="1220" y="670" font-size="12" font-weight="bold" fill="#003366" text-anchor="end">Slide 06 / 08</text>
+  </g>
+</svg>

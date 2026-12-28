@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Be Vietnam Pro, Arial, sans-serif" data-pptx-page-role="content">
+  <!-- Background -->
+  <rect id="bg-rect-05" width="1280" height="720" fill="#FFFFFF" data-pptx-role="background"/>
+
+  <!-- Header -->
+  <g id="header-05" data-pptx-role="header" data-pptx-bounds="60 40 1160 80">
+    <text x="60" y="55" font-size="12" font-weight="bold" fill="#64748B" letter-spacing="1">THU THẬP &amp; PHỤC HỒI SỰ CỐ</text>
+    <text x="60" y="90" font-size="32" font-weight="bold" fill="#003366">Ingestion Bền vững: Phân trang &amp; Phục hồi Sự cố</text>
+    <line x1="60" y1="108" x2="160" y2="108" stroke="#E63946" stroke-width="3"/>
+  </g>
+
+  <!-- Left: Safe Ingestion Loop -->
+  <g id="ingestion-loop-05" data-pptx-bounds="60 125 460 500">
+    <rect x="60" y="125" width="460" height="500" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="60" y="125" width="460" height="4" rx="2" fill="#003366"/>
+    <text x="85" y="160" font-size="18" font-weight="bold" fill="#003366">Chu trình Ingestion Chuẩn mực</text>
+
+    <!-- Step 1 -->
+    <rect x="85" y="185" width="410" height="65" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="105" y="210" font-size="14" font-weight="bold" fill="#003366">Bước 1: Gọi API &amp; Kiểm soát Rate Limit</text>
+    <text x="105" y="232" font-size="12" fill="#64748B">GET sensors/{id}/hours | Bắt HTTP 429 &amp; đọc Retry-After</text>
+
+    <!-- Step 2 -->
+    <rect x="85" y="260" width="410" height="65" rx="6" fill="#FFFFFF" stroke="#003366" stroke-width="1.5"/>
+    <text x="105" y="285" font-size="14" font-weight="bold" fill="#003366">Bước 2: Ghi Raw Archive xuống đĩa TRƯỚC</text>
+    <text x="105" y="307" font-size="12" fill="#2A9D8F">Lưu file data/raw/page-XXXX.json bất biến | Chống mất dữ liệu</text>
+
+    <!-- Step 3 -->
+    <rect x="85" y="335" width="410" height="65" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="105" y="360" font-size="14" font-weight="bold" fill="#003366">Bước 3: Hash Kiểm tra Lặp trang</text>
+    <text x="105" y="382" font-size="12" fill="#64748B">So sánh hash trang trước; nếu trùng báo lỗi dừng tiến loop</text>
+
+    <!-- Step 4 -->
+    <rect x="85" y="410" width="410" height="65" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="105" y="435" font-size="14" font-weight="bold" fill="#003366">Bước 4: Publish Kafka &amp; Chờ Broker ACK</text>
+    <text x="105" y="457" font-size="12" fill="#64748B">Chỉ coi là thành công khi broker xác nhận đủ 100% messages</text>
+
+    <!-- Step 5 -->
+    <rect x="85" y="485" width="410" height="65" rx="6" fill="#FFFFFF" stroke="#2A9D8F" stroke-width="1.5"/>
+    <text x="105" y="510" font-size="14" font-weight="bold" fill="#2A9D8F">Bước 5: Tăng Checkpoint SQLite</text>
+    <text x="105" y="532" font-size="12" fill="#64748B">Ghi mốc thời gian hoàn tất vào database local, sẵn sàng resume</text>
+
+    <text x="85" y="580" font-size="12" font-style="italic" fill="#E63946">
+      * Nguyên tắc: Ghi đĩa trước khi gửi mạng;
+      <tspan x="85" dy="18">mạng xác nhận xong mới tăng checkpoint.</tspan>
+    </text>
+  </g>
+
+  <!-- Right: Code Snippet & Recovery Guarantees -->
+  <g id="code-and-table-05" data-pptx-bounds="540 125 680 500">
+    <!-- Top Code Box -->
+    <rect x="540" y="125" width="680" height="240" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+    <text x="565" y="155" font-size="14" font-weight="bold" fill="#38BDF8">Trích đoạn Code Collector: Raw Archive trước ACK (service.py)</text>
+    <text x="565" y="185" font-size="12" font-family="Consolas, monospace" fill="#F8FAFC">
+      archive = self.settings.data_dir / "raw" / job_id / f"page-{page:06d}.json"
+      <tspan x="565" dy="19">if archive.exists():</tspan>
+      <tspan x="585" dy="19">  envelope = json.loads(archive.read_text(encoding="utf-8"))</tspan>
+      <tspan x="565" dy="19">else:</tspan>
+      <tspan x="585" dy="19">  response = self.client.get(f"sensors/{sensor_id}/hours", params)</tspan>
+      <tspan x="585" dy="19">  envelope = {"meta": response.get("meta"), "events": events}</tspan>
+      <tspan x="585" dy="19">  atomic_json(archive, envelope)  # Ghi file nguyên tử trước khi gửi</tspan>
+      <tspan x="565" dy="19">acknowledged = self.publisher.publish(events) if events else 0</tspan>
+      <tspan x="565" dy="19">if acknowledged != len(events): raise RuntimeError("Mất gói tin Kafka")</tspan>
+    </text>
+
+    <!-- Bottom Recovery Guarantees Table -->
+    <rect x="540" y="380" width="680" height="245" rx="8" fill="#F5F7FA" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="540" y="380" width="680" height="4" rx="2" fill="#E63946"/>
+    <text x="565" y="410" font-size="16" font-weight="bold" fill="#003366">Bằng chứng Kiểm nghiệm Khôi phục Sự cố (Test &amp; Reports)</text>
+
+    <text x="565" y="445" font-size="13" font-weight="bold" fill="#003366">Kịch bản sự cố</text>
+    <text x="745" y="445" font-size="13" font-weight="bold" fill="#003366">Cơ chế tự bảo vệ</text>
+    <text x="965" y="445" font-size="13" font-weight="bold" fill="#003366">Kết quả kiểm chứng</text>
+    <line x1="565" y1="455" x2="1195" y2="455" stroke="#E2E8F0" stroke-width="1"/>
+
+    <text x="565" y="480" font-size="12" fill="#1D2A44">Crash trước khi gửi Kafka</text>
+    <text x="745" y="480" font-size="12" fill="#64748B">Đọc lại archive đã lưu đĩa</text>
+    <text x="965" y="480" font-size="12" font-weight="bold" fill="#2A9D8F">Không mất sự kiện, giữ UUID</text>
+
+    <text x="565" y="515" font-size="12" fill="#1D2A44">Crash sau Kafka, trước SQLite</text>
+    <text x="745" y="515" font-size="12" fill="#64748B">Gửi lại trang, MERGE dedup</text>
+    <text x="965" y="515" font-size="12" font-weight="bold" fill="#2A9D8F">0 duplicate trong Silver</text>
+
+    <text x="565" y="550" font-size="12" fill="#1D2A44">Khởi động lại toàn bộ máy</text>
+    <text x="745" y="550" font-size="12" fill="#64748B">Giữ volume Docker &amp; State DB</text>
+    <text x="965" y="550" font-size="12" font-weight="bold" fill="#2A9D8F">Khớp 202.041 bản ghi 100%</text>
+
+    <text x="565" y="585" font-size="12" fill="#1D2A44">Lặp trang API OpenAQ v3</text>
+    <text x="745" y="585" font-size="12" fill="#64748B">Phát hiện trùng hash trang</text>
+    <text x="965" y="585" font-size="12" font-weight="bold" fill="#2A9D8F">Dừng tiến checkpoint an toàn</text>
+  </g>
+
+  <!-- Footer -->
+  <g id="footer-05" data-pptx-role="footer" data-pptx-bounds="60 640 1160 50">
+    <line x1="60" y1="640" x2="1220" y2="640" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="60" y="670" font-size="12" fill="#64748B">IT4931 — Big Data Lakehouse Project | Quy trình thu thập bền vững và kiểm chứng phục hồi</text>
+    <text x="1220" y="670" font-size="12" font-weight="bold" fill="#003366" text-anchor="end">Slide 05 / 08</text>
+  </g>
+</svg>
